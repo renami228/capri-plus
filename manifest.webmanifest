@@ -1,0 +1,23 @@
+{
+  "id": "capri-app",
+  "name": "Капри — голос с характером",
+  "short_name": "Капри",
+  "description": "Голосовой компаньон с характером: болтает, запоминает, видит фото и слышит эфир",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#05030a",
+  "theme_color": "#05030a",
+  "lang": "ru",
+  "categories": ["productivity", "entertainment"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Открыть чат", "url": "./#chat" },
+    { "name": "Настройки", "url": "./#settings" }
+  ]
+}

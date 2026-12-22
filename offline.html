@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Капри — нет сети</title>
+<style>
+  :root{--accent:#ff2e63;--green:#7dff6a;--text:#f4e9ef;--dim:#9c8794}
+  html,body{height:100%;margin:0}
+  body{
+    background:radial-gradient(900px 500px at 50% -20%, #2a0010 0%, #05030a 62%), #05030a;
+    color:var(--text);font:15px/1.5 -apple-system,"Segoe UI",Inter,monospace;
+    display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;
+  }
+  .box{max-width:340px}
+  .eye{width:64px;height:10px;border-radius:8px;background:var(--green);
+    box-shadow:0 0 18px var(--green);margin:0 auto 26px;animation:br 2.4s ease-in-out infinite}
+  @keyframes br{50%{opacity:.4;transform:scaleX(.8)}}
+  h1{font-size:16px;letter-spacing:2px;text-transform:uppercase;margin:0 0 10px}
+  p{color:var(--dim);font-size:13px;margin:0 0 20px}
+  button{
+    padding:12px 22px;border-radius:12px;border:1px solid var(--accent);background:transparent;
+    color:var(--text);font:inherit;font-size:13px;cursor:pointer;
+  }
+</style>
+</head>
+<body>
+  <div class="box">
+    <div class="eye"></div>
+    <h1>Связи нет</h1>
+    <p>Я без сети — только эхо в голове. Проверь интернет и стукни ещё раз.</p>
+    <button onclick="location.reload()">Попробовать снова</button>
+  </div>
+</body>
+</html>

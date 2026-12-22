@@ -1,0 +1,4041 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Капри+</title>
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#05030a;
+    --bg2:#0a0612;
+    --panel:#0d0812;
+    --panel2:#120a1a;
+    --line:rgba(255,46,99,.35);
+    --line-soft:rgba(255,46,99,.14);
+    --accent:#ff2e63;
+    --accent-soft:#ff7b9c;
+    --cyan:#39e6ff;
+    --green:#7dff6a;
+    --text:#f4e9ef;
+    --dim:#9c8794;
+    --dim2:#6b5c68;
+    --radius:14px;
+    --glow:0 0 22px rgba(255,46,99,.18);
+  }
+  *{box-sizing:border-box}
+  *::-webkit-scrollbar{width:8px;height:8px}
+  *::-webkit-scrollbar-track{background:transparent}
+  *::-webkit-scrollbar-thumb{background:rgba(255,46,99,.28);border-radius:8px}
+  *::-webkit-scrollbar-thumb:hover{background:rgba(255,46,99,.45)}
+  html,body{height:100%;margin:0}
+  body{
+    background:
+      radial-gradient(1100px 620px at 50% -25%, #2a0010 0%, transparent 62%),
+      radial-gradient(700px 420px at 100% 110%, #001a22 0%, transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font:15px/1.5 -apple-system, "Segoe UI", "Inter", "JetBrains Mono", Consolas, monospace;
+    display:flex;flex-direction:column;
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 1px, transparent 1px 3px);
+    opacity:.55;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:radial-gradient(120% 80% at 50% 0%, transparent 55%, rgba(0,0,0,.55) 100%);
+  }
+  header{
+    position:relative;z-index:3;
+    display:flex;align-items:center;gap:12px;padding:14px 16px 12px;
+    border-bottom:1px solid var(--line-soft);
+    background:linear-gradient(180deg, rgba(255,46,99,.09), rgba(5,3,10,.72));
+    backdrop-filter:blur(14px);
+  }
+  .avatar{
+    width:48px;height:48px;flex:0 0 48px;position:relative;border-radius:12px;
+    border:1px solid var(--mood, rgba(255,46,99,.75));
+    background:
+      radial-gradient(circle at 50% 34%, #2a000f 0%, #080009 74%);
+    box-shadow:0 0 18px rgba(255,46,99,.35), inset 0 0 20px rgba(255,46,99,.16);
+    overflow:hidden;
+  }
+  .avatar::after{
+    content:"";position:absolute;inset:0;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,.32) 0 1px, transparent 1px 3px),
+      radial-gradient(circle at 50% 78%, rgba(255,46,99,.28), transparent 58%);
+  }
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated}
+  .avatar{transition:transform .12s ease-out, border-color .3s, box-shadow .3s;transform-style:preserve-3d}
+  .avatar.skin-neon img{filter:contrast(1.08) saturate(1.35) hue-rotate(-8deg) brightness(1.06)}
+  .avatar.skin-vhs img{filter:contrast(1.18) saturate(.85) sepia(.18)}
+  .avatar.skin-ice img{filter:contrast(1.05) saturate(1.1) hue-rotate(150deg)}
+  .avatar img{filter:contrast(1.06) saturate(1.06)}
+  .moodrow{display:flex;align-items:center;gap:8px;margin-top:5px}
+  .moodname{font:10px/1 "JetBrains Mono",monospace;letter-spacing:1.4px;text-transform:uppercase;color:var(--mood,#ff2e63);opacity:.95}
+  .moodbar{display:flex;gap:2px;width:64px}
+  .moodbar i{flex:1;height:3px;background:rgba(255,255,255,.14);border-radius:2px;transition:.25s}
+  .who{display:flex;gap:4px;margin-left:8px}
+  .who button{padding:5px 8px;font:10px/1 "JetBrains Mono",monospace;letter-spacing:.4px;
+    border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:#cbb3c4;border-radius:8px;cursor:pointer}
+  body[data-mode="teto"]{
+    --bg:#191516;
+    --bg2:#221c1d;
+    --panel:#2a2324;
+    --panel2:#332b2d;
+    --line:rgba(200,70,70,.45);
+    --line-soft:rgba(200,70,70,.16);
+    --accent:#d94848;
+    --accent-soft:#f08a8a;
+    --cyan:#b9b1b1;
+    --green:#9bd48f;
+    --text:#f3ecec;
+    --dim:#bdadad;
+    --dim2:#8d7e7e;
+    --radius:20px;
+    --glow:0 8px 24px rgba(0,0,0,.35);
+  }
+  body[data-mode="teto"] .grid,
+  body[data-mode="teto"] .horizon,
+  body[data-mode="teto"] .glow{display:none}
+  body[data-mode="teto"]::after{display:none}
+  body[data-mode="teto"] .msg{border-radius:18px;box-shadow:none;border-width:1px}
+  body[data-mode="teto"] .msg.me{border-color:#7a6a6a;background:linear-gradient(180deg,#2e282a,#241f20)}
+  body[data-mode="teto"] header{background:linear-gradient(180deg, rgba(217,72,72,.10), rgba(25,21,22,.92))}
+  body[data-mode="teto"] .avatar{border-radius:16px;box-shadow:0 8px 22px rgba(0,0,0,.4)}
+  body[data-mode="teto"] .avatar img{filter:saturate(1.06) contrast(1.02)}
+  body[data-mode="teto"] .moodbar{display:none}
+  body[data-mode="teto"] .brand h1{filter:none;background:linear-gradient(180deg,#fff 30%,#d94848 95%);-webkit-background-clip:text;background-clip:text}
+  body[data-mode="teto"] .who button.on{border-color:#d94848;background:rgba(217,72,72,.22)}
+  .who button.on{border-color:#ff2e63;color:#fff;background:rgba(255,46,99,.2)}
+  .msg.her.teto{border-color:rgba(255,120,120,.85)}
+  .msg.her.teto::before{content:"Тето";position:absolute;top:-9px;left:10px;font:9px/1.3 "JetBrains Mono",monospace;
+    letter-spacing:1.4px;color:#ffb3c6;background:#0b0210;padding:1px 6px;border:1px solid rgba(255,120,120,.5)}
+  .moodbar i.on{background:var(--mood,#ff2e63);box-shadow:0 0 8px var(--mood,#ff2e63)}
+  @keyframes breathe{0%,100%{opacity:.75;transform:scaleX(.92)}50%{opacity:1;transform:scaleX(1)}}
+  .avatar.speaking{animation:pulse .5s infinite alternate}
+  .avatar.listening{border-color:var(--green);box-shadow:0 0 22px rgba(125,255,106,.55)}
+  .avatar.thinking::before{background:var(--accent);box-shadow:0 0 16px var(--accent)}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.05)}}
+  .brand{min-width:0}
+  h1{
+    font-size:13px;margin:0;letter-spacing:3px;text-transform:uppercase;white-space:nowrap;
+    color:#fff;text-shadow:1px 0 rgba(255,46,99,.9), -1px 0 rgba(57,230,255,.75);
+    font-weight:600;
+  }
+  .sub{
+    font-size:10.5px;color:var(--dim);letter-spacing:1.6px;text-transform:uppercase;margin-top:3px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .sub .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
+  .sub.busy .dot{background:var(--accent);box-shadow:0 0 8px var(--accent);animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .grow{flex:1}
+  .eq{display:flex;align-items:flex-end;gap:3px;height:18px;margin-right:2px;opacity:.85}
+  .eq i{display:block;width:2.5px;height:6px;background:var(--cyan);border-radius:2px;animation:eq 1.1s infinite ease-in-out}
+  .eq i:nth-child(2){background:var(--accent);animation-delay:.12s}
+  .eq i:nth-child(3){animation-delay:.24s}
+  .eq i:nth-child(4){background:var(--accent);animation-delay:.36s}
+  .eq i:nth-child(5){animation-delay:.48s}
+  @keyframes eq{0%,100%{height:4px}50%{height:17px}}
+  .icon-btn{
+    background:rgba(255,255,255,.03);border:1px solid var(--line);color:var(--accent-soft);
+    width:38px;height:38px;font-size:15px;cursor:pointer;border-radius:11px;
+    transition:.16s ease;display:flex;align-items:center;justify-content:center;
+  }
+  .icon-btn:hover{background:rgba(255,46,99,.12);color:#fff;border-color:var(--accent)}
+  .icon-btn:active{transform:scale(.94)}
+  .icon-btn.off{opacity:.45}
+
+  main{
+    position:relative;z-index:2;
+    flex:1;overflow-y:auto;padding:16px 16px 8px;
+    display:flex;flex-direction:column;gap:10px;overflow-anchor:none;
+  }
+  .day{
+    align-self:center;font-size:10px;letter-spacing:2px;text-transform:uppercase;
+    color:var(--dim2);margin:6px 0 2px;
+  }
+  .msg{
+    position:relative;max-width:86%;padding:10px 13px;white-space:pre-wrap;word-wrap:break-word;
+    border:1px solid var(--line);background:linear-gradient(180deg, rgba(255,46,99,.06), rgba(13,8,18,.92));
+    border-radius:var(--radius);border-bottom-left-radius:5px;box-shadow:var(--glow);
+    animation:in .18s ease-out;
+  }
+  @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .msg .time{
+    display:block;font-size:9.5px;color:var(--dim2);letter-spacing:1px;margin-top:6px;
+    text-align:right;user-select:none;
+  }
+  .msg.me{
+    align-self:flex-end;
+    border-color:rgba(57,230,255,.4);
+    background:linear-gradient(180deg, rgba(57,230,255,.10), rgba(0,16,22,.9));
+    color:#e6fbff;border-bottom-left-radius:var(--radius);border-bottom-right-radius:5px;
+    box-shadow:0 0 20px rgba(57,230,255,.12);
+  }
+  .msg.her{align-self:flex-start}
+  .msg.sys{
+    align-self:center;font-size:11.5px;color:var(--dim);border:none;background:transparent;
+    box-shadow:none;padding:2px 6px;max-width:92%;text-align:center;
+  }
+  .msg.typing{padding:12px 15px;display:flex;gap:5px;align-items:center}
+  .msg.typing i{
+    width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.4;
+    animation:dot 1.1s infinite ease-in-out;
+  }
+  .msg.typing i:nth-child(2){animation-delay:.16s}
+  .msg.typing i:nth-child(3){animation-delay:.32s}
+  @keyframes dot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+  .msg img{display:block;max-width:100%;border-radius:10px;cursor:pointer}
+  .msg.pic{padding:6px}
+  .msg.pic .play{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:34px;color:var(--accent);text-shadow:0 0 14px var(--accent);pointer-events:none;
+  }
+  .msg .retry{
+    display:inline-block;margin-top:8px;font-size:11px;letter-spacing:1px;text-transform:uppercase;
+    color:var(--accent-soft);border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer;
+    background:transparent;
+  }
+
+  #scrollDown{
+    position:absolute;right:16px;bottom:14px;z-index:5;
+    width:40px;height:40px;border-radius:50%;border:1px solid var(--line);
+    background:rgba(13,8,18,.92);color:var(--accent);font-size:16px;cursor:pointer;
+    display:none;align-items:center;justify-content:center;backdrop-filter:blur(8px);
+    box-shadow:0 6px 20px rgba(0,0,0,.5);
+  }
+  #scrollDown.show{display:flex}
+
+  #toasts{
+    position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:60;
+    display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;
+  }
+  .toast{
+    padding:9px 14px;border-radius:999px;font-size:12.5px;
+    background:rgba(20,8,16,.95);border:1px solid var(--line);color:var(--text);
+    box-shadow:0 8px 24px rgba(0,0,0,.55);animation:toastIn .2s ease-out;
+    max-width:86vw;text-align:center;
+  }
+  .toast.err{border-color:#7a1230;color:#ff8ea6}
+  .toast.ok{border-color:rgba(125,255,106,.45);color:#d8ffcf}
+  @keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  #attachPreview{
+    display:flex;align-items:center;gap:10px;margin:0 12px 8px;padding:8px 10px;
+    border:1px solid var(--line);background:var(--panel2);border-radius:12px;position:relative;z-index:3;
+  }
+  #attachPreview[hidden]{display:none}
+  #attachPreview img{width:52px;height:52px;object-fit:cover;border-radius:9px;border:1px solid var(--line)}
+  #attachPreview .meta{flex:1;font-size:11px;color:var(--dim);overflow:hidden}
+  #attachPreview button{
+    background:transparent;border:1px solid var(--line);color:var(--accent-soft);
+    width:28px;height:28px;cursor:pointer;border-radius:8px;
+  }
+
+  footer{
+    position:relative;z-index:3;
+    padding:10px 12px 14px;border-top:1px solid var(--line-soft);
+    display:flex;gap:8px;align-items:flex-end;background:rgba(5,3,10,.86);backdrop-filter:blur(14px);
+  }
+  .composer{
+    flex:1;display:flex;align-items:flex-end;gap:6px;padding:6px;
+    background:var(--panel);border:1px solid var(--line-soft);border-radius:18px;
+  }
+  .composer:focus-within{border-color:rgba(57,230,255,.45);box-shadow:0 0 18px rgba(57,230,255,.12)}
+  #text{
+    flex:1;min-height:38px;max-height:132px;padding:9px 8px;resize:none;border:none;background:transparent;
+    color:var(--text);font:inherit;outline:none;line-height:1.4;
+  }
+  #text::placeholder{color:var(--dim2)}
+  .round{
+    width:38px;height:38px;flex:0 0 38px;border-radius:50%;border:1px solid transparent;
+    background:transparent;color:var(--dim);font-size:16px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:.15s;
+  }
+  .round:hover{color:var(--text);background:rgba(255,255,255,.05)}
+  #send{
+    width:44px;height:44px;flex:0 0 44px;border-radius:50%;border:none;cursor:pointer;
+    background:linear-gradient(145deg, var(--accent), #b3103f);color:#fff;font-size:17px;
+    box-shadow:0 6px 18px rgba(255,46,99,.34);transition:.15s;display:flex;align-items:center;justify-content:center;
+  }
+  #send:hover{filter:brightness(1.1)}
+  #send:active{transform:scale(.94)}
+  #mic.rec{color:#000;background:var(--green);box-shadow:0 0 18px rgba(125,255,106,.7)}
+
+  dialog{
+    border:1px solid var(--line);background:linear-gradient(180deg, #0e0712, #07040b);
+    color:var(--text);padding:0;width:min(94vw,460px);max-height:88vh;border-radius:18px;
+    box-shadow:0 24px 70px rgba(0,0,0,.75), 0 0 40px rgba(255,46,99,.16);overflow:hidden;
+  }
+  dialog::backdrop{background:rgba(2,1,4,.82);backdrop-filter:blur(6px)}
+  .dlg-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:16px 18px 12px;border-bottom:1px solid var(--line-soft);
+  }
+  .dlg-head h3{margin:0;font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:var(--accent-soft)}
+  .tabs{display:flex;gap:6px;padding:12px 14px 0;flex-wrap:wrap}
+  .tab{
+    padding:7px 12px;border-radius:999px;border:1px solid var(--line-soft);background:transparent;
+    color:var(--dim);font:inherit;font-size:11.5px;letter-spacing:.6px;cursor:pointer;
+  }
+  .tab.active{border-color:var(--accent);color:#fff;background:rgba(255,46,99,.14)}
+  .dlg-body{padding:10px 18px 18px;max-height:60vh;overflow:auto}
+  .pane{display:none}
+  .pane.active{display:block}
+  label{display:block;font-size:10.5px;color:var(--dim);margin:14px 0 6px;letter-spacing:1.4px;text-transform:uppercase}
+  input[type=password],input[type=text],select{
+    width:100%;padding:11px 12px;border:1px solid var(--line-soft);border-radius:11px;
+    background:#0a060e;color:var(--text);font:inherit;font-size:13.5px;
+  }
+  input[type=password]:focus,input[type=text]:focus,select:focus{outline:none;border-color:var(--cyan)}
+  input[type=range]{accent-color:var(--accent);width:100%}
+  .row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  button.act{
+    flex:1;padding:11px 12px;border:1px solid var(--line-soft);border-radius:11px;
+    background:#0b0610;color:var(--text);font:inherit;font-size:12.5px;cursor:pointer;min-width:110px;
+    transition:.15s;
+  }
+  button.act:hover{border-color:var(--accent);background:rgba(255,46,99,.08)}
+  button.primary{border-color:rgba(57,230,255,.5);color:var(--cyan)}
+  button.danger{border-color:rgba(255,80,120,.35);color:#ff8ea6}
+  .hint{font-size:11px;color:var(--dim2);margin-top:10px;line-height:1.5}
+  label.chk{
+    display:flex;align-items:center;gap:10px;margin-top:14px;color:var(--text);font-size:13px;
+    text-transform:none;letter-spacing:0;
+  }
+  label.chk input{width:17px;height:17px;accent-color:var(--green)}
+  .memlist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .memitem{
+    display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--text);
+    border:1px solid var(--line-soft);border-radius:10px;padding:8px 10px;background:#0a060e;
+  }
+  .memitem span{flex:1}
+  .memitem button{background:none;border:none;color:var(--accent);cursor:pointer;font-size:14px}
+  .ver{font-size:10px;letter-spacing:1.6px;color:var(--dim2);text-align:center;padding:10px 0 14px}
+
+  @media (max-width:480px){
+    header{padding:12px 12px 10px}
+    h1{font-size:11.5px;letter-spacing:2px}
+    .msg{max-width:90%}
+    main{padding:12px 12px 6px}
+    .composer{border-radius:16px}
+    #send{width:42px;height:42px;flex:0 0 42px}
+  }
+  @media (min-width:900px){
+    body{max-width:none}
+    main{padding:20px 12% 10px}
+    footer{padding:12px 12% 18px}
+    #attachPreview{margin:0 12% 8px}
+  }
+
+  /* ================= ЧЁРНАЯ ТЕМА ================= */
+  :root{
+    --bg:#000; --bg2:#000; --panel:#0a0a0a; --panel2:#101010;
+    --line:rgba(255,255,255,.28); --line-soft:rgba(255,255,255,.12);
+    --accent:#fff; --accent-soft:#e8e8e8; --cyan:#fff; --green:#fff;
+    --text:#fff; --dim:#a3a3a3; --dim2:#707070; --glow:none;
+  }
+  body{background:#000;color:#fff}
+  body::before,body::after{display:none}
+  header{background:#000;border-bottom:1px solid rgba(255,255,255,.14);backdrop-filter:none}
+  h1{color:#fff;text-shadow:none;letter-spacing:2.4px}
+  .brand{min-width:0}
+  .sub{color:#8f8f8f}
+  .sub .dot{background:#fff;box-shadow:none}
+  .sub.busy .dot{background:#fff;box-shadow:none}
+  .avatar{border-color:rgba(255,255,255,.55)!important;box-shadow:none!important;background:#000}
+  .avatar img{filter:grayscale(.2) contrast(1.05)}
+  .moodname{color:#9a9a9a!important}
+  .moodbar i{background:rgba(255,255,255,.16)}
+  .moodbar i.on{background:#fff!important;box-shadow:none!important}
+  .eq i{background:#5f5f5f!important;animation:none;height:6px}
+  .icon-btn{background:#000;border:1px solid rgba(255,255,255,.22);color:#fff}
+  .icon-btn:hover{background:#111;border-color:#fff;color:#fff}
+  main{background:#000}
+  .day{color:#6b6b6b}
+  .msg{background:#fff;color:#0a0a0a;border:1px solid #fff;box-shadow:none}
+  .msg .time{color:#7a7a7a}
+  .msg.her{background:#fff;color:#0a0a0a}
+  .msg.me{background:#000;color:#fff;border:1px solid rgba(255,255,255,.35);box-shadow:none}
+  .msg.me .time{color:#8a8a8a}
+  .msg.sys{background:transparent;color:#8a8a8a;border:none}
+  .msg.typing{background:#0a0a0a;border:1px solid rgba(255,255,255,.2)}
+  .msg.typing i{background:#fff}
+  .msg.pic .play{color:#fff;text-shadow:none}
+  .msg .retry{color:#fff;border-color:rgba(255,255,255,.35)}
+  footer{background:#000;border-top:1px solid rgba(255,255,255,.14);backdrop-filter:none}
+  .composer{background:#0a0a0a;border:1px solid rgba(255,255,255,.18);border-radius:16px}
+  .composer:focus-within{border-color:#fff;box-shadow:none}
+  #text{color:#fff}
+  #text::placeholder{color:#6e6e6e}
+  .round{color:#cfcfcf}
+  .round:hover{background:#141414;color:#fff}
+  #send{background:#fff;color:#000;box-shadow:none}
+  #mic.rec{background:#fff;color:#000;box-shadow:none}
+  #scrollDown{background:#000;border:1px solid rgba(255,255,255,.25);color:#fff;box-shadow:none}
+  .toast{background:#000;border:1px solid rgba(255,255,255,.25);color:#fff;box-shadow:0 8px 24px #000}
+  .toast.err{border-color:#fff;color:#ff9c9c}
+  .toast.ok{border-color:#fff;color:#fff}
+  #attachPreview{background:#0a0a0a;border-color:rgba(255,255,255,.18)}
+  #attachPreview button{color:#fff;border-color:rgba(255,255,255,.25)}
+  dialog{background:#000;border:1px solid rgba(255,255,255,.2);box-shadow:0 24px 70px #000}
+  dialog::backdrop{background:rgba(0,0,0,.84);backdrop-filter:blur(2px)}
+  .dlg-head{border-bottom:1px solid rgba(255,255,255,.12)}
+  .dlg-head h3{color:#fff;letter-spacing:2px}
+  .tabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{border:1px solid rgba(255,255,255,.18);color:#9a9a9a;white-space:nowrap}
+  .tab.active{border-color:#fff;color:#000;background:#fff}
+  .dlg-body{max-height:64vh}
+  input[type=password],input[type=text],select,textarea{background:#0a0a0a;color:#fff;border:1px solid rgba(255,255,255,.18)}
+  .act{border-color:rgba(255,255,255,.25);color:#fff;background:#000}
+  .act:hover{background:#141414}
+  label{color:#9a9a9a}
+  .hint{color:#7d7d7d}
+  .chk{color:#dcdcdc}
+  *::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22)}
+  body[data-mode="teto"]{--bg:#000;--bg2:#000;--panel:#0a0a0a;--panel2:#101010;
+    --line:rgba(255,255,255,.25);--line-soft:rgba(255,255,255,.1);--accent:#fff;--accent-soft:#e6e6e6;
+    --cyan:#bfbfbf;--green:#fff;--text:#fff;--dim:#a3a3a3;--dim2:#707070}
+  body[data-mode="teto"] header{background:#000}
+  body[data-mode="teto"] .msg.me{background:#000;border-color:rgba(255,255,255,.35)}
+  body[data-mode="teto"] .brand h1{background:none;-webkit-text-fill-color:#fff;color:#fff;filter:none}
+  .msg.her.teto{border-color:#fff}
+  .msg.her.teto::before{color:#000;background:#fff;border-color:#fff}
+  .modeList{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+  .modeBtn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+    padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:#000;color:#fff;
+    font:inherit;font-size:13.5px;cursor:pointer;text-align:left;transition:.15s}
+  .modeBtn small{color:#8a8a8a;font-size:11px;display:block;margin-top:2px;line-height:1.35}
+  .modeBtn.on{border-color:#fff;background:#fff;color:#000}
+  .modeBtn.on small{color:#4a4a4a}
+  .modeBtn .mark{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;opacity:.55;white-space:nowrap}
+  .modeBtn.on .mark{opacity:1}
+  @media (max-width:430px){
+    header{padding:12px 12px 10px;gap:10px}
+    h1{font-size:12px;letter-spacing:2px}
+    .avatar{width:42px;height:42px;flex:0 0 42px;border-radius:11px}
+    .icon-btn{width:34px;height:34px;border-radius:9px}
+    .eq{display:none}
+    main{padding:12px 12px 6px}
+    .msg{max-width:92%}
+    dialog{width:96vw;max-height:92vh}
+    .dlg-body{max-height:66vh;padding:10px 14px 16px}
+    .tabs{padding:10px 12px 0}
+  }
+
+  /* ---------- периферийное зрение ---------- */
+  .actStatus{margin:12px 0 4px;font-size:12.5px;color:#9a9a9a}
+  .actStatus b{color:#fff;font-weight:600}
+  .actDigest{margin-top:10px;font:11.5px/1.5 "Consolas",monospace;color:#8f8f8f;white-space:pre-wrap;
+    border-left:2px solid rgba(255,255,255,.25);padding:2px 0 2px 10px;max-height:150px;overflow:auto}
+  .actDigest:empty{display:none}
+  .actFeed{display:flex;flex-direction:column;gap:0;max-height:230px;overflow:auto;margin-top:8px;
+    border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:4px 10px;background:#070707}
+  .actRow{display:flex;gap:10px;align-items:baseline;font-size:12px;color:#d6d6d6;
+    padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+  .actRow:last-child{border-bottom:none}
+  .actRow time{flex:0 0 44px;color:#6b6b6b;font:11px/1.4 "Consolas",monospace}
+  .actRow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .actRow.k-focus span{color:#fff}
+  .actRow.k-ignored span{color:#777}
+  .actEmpty{font-size:12px;color:#777;padding:10px 0}
+
+  /* — capri-plus — */
+  html.bigtext body{font-size:17px}
+  html.bigtext .msg{font-size:17px}
+  html.lite *, html.lite *::before, html.lite *::after{animation:none!important;transition:none!important}
+  html.lite .eq{display:none}
+  #moodStrip{display:flex;align-items:center;gap:6px;padding:0 12px 6px;font:12px/1.3 -apple-system,"Segoe UI",sans-serif;color:var(--dim);max-width:760px;margin:0 auto;width:100%}
+  #moodStrip .chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line-soft);background:rgba(255,255,255,.02);color:var(--text);border-radius:999px;padding:3px 9px;font:inherit;cursor:pointer;line-height:1.35}
+  #moodStrip button.chip:hover{border-color:var(--line);color:var(--accent-soft)}
+  #moodStrip .chip.streak{cursor:default;opacity:.85}
+  #moodStrip .dotm{width:7px;height:7px;border-radius:50%;background:var(--mood,#ff2e63);display:inline-block}
+  #moodStrip .grow{flex:1}
+  .pdlg{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:var(--radius);padding:0;width:min(520px,94vw);max-height:86vh;box-shadow:0 18px 60px rgba(0,0,0,.6)}
+  .pdlg::backdrop{background:rgba(0,0,0,.6)}
+  .pdlg .dlg-head{display:flex;align-items:center;justify-content:space-between;padding:14px 18px 8px}
+  .pdlg .dlg-head h3{margin:0;font-size:16px}
+  .pdlg .pdlg-body{padding:4px 18px 18px;overflow:auto;max-height:70vh}
+  .pdlg .hint{font-size:12px;color:var(--dim);margin:6px 0}
+  .helplist{margin:8px 0 10px;padding-left:18px;font-size:13px;line-height:1.6}
+  .helplist li{margin-bottom:4px}
+  .pdlg hr.thin{border:0;border-top:1px solid var(--line-soft);margin:12px 0}
+  .acts{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+  .moodweek{display:flex;align-items:flex-end;gap:8px;height:90px;padding:8px 4px 0}
+  .mw-day{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}
+  .mw-bar{flex:1;width:100%;max-width:26px;background:rgba(255,255,255,.05);border-radius:6px;display:flex;align-items:flex-end;overflow:hidden}
+  .mw-bar i{display:block;width:100%;border-radius:6px;opacity:.85}
+  .mw-day span{font:10px/1 monospace;color:var(--dim);text-transform:uppercase}
+  .onb-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+  <div class="avatar" id="avatar"><img id="face" src="her-good.png" alt=""></div>
+  <div class="brand">
+    <h1>// CAPRI :: ЛИНИЯ</h1>
+    <div class="sub" id="statusWrap"><span class="dot"></span><span id="status">в сети</span></div>
+    <div class="moodrow"><span class="moodname" id="moodName">обычное</span><div class="moodbar" id="moodBar"><i></i><i></i><i></i><i></i><i></i></div></div>
+  </div>
+  <div class="grow"></div>
+  <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <button class="icon-btn" id="openSearch" aria-label="Поиск по переписке">🔍</button>
+  <button class="icon-btn" id="openHelp" aria-label="Помощь">?</button>
+  <button class="icon-btn" id="soundToggle" aria-label="Звук">🔊</button>
+  <button class="icon-btn" id="openSettings" aria-label="Настройки">⚙</button>
+</header>
+
+<main id="chat"></main>
+<button id="scrollDown" aria-label="Вниз">↓</button>
+<div id="toasts"></div>
+
+<div id="attachPreview" hidden></div>
+
+<div id="moodStrip">
+  <button class="chip" id="stripMood" type="button" title="Настроение — нажми, чтобы сменить"><span class="dotm"></span><span id="stripMoodName">обычное</span></button>
+  <button class="chip" id="stripSkin" type="button" title="Скин — нажми, чтобы сменить">базовый</button>
+  <span class="grow"></span>
+  <span class="chip streak" id="stripStreak" title="Дней подряд с Капри">🔥 0</span>
+  <button class="chip" id="stripHug" type="button" title="Обнять Капри">🤗</button>
+  <button class="chip" id="stripMore" type="button" title="Активности и настроение недели">⋯</button>
+</div>
+
+<footer>
+  <div class="composer">
+    <button class="round" id="attach" aria-label="Прикрепить фото или видео">📎</button>
+    <textarea id="text" rows="1" placeholder="Напиши или скажи…"></textarea>
+    <button class="round" id="mic" aria-label="Говорить">🎙</button>
+  </div>
+  <button id="send" aria-label="Отправить">➤</button>
+  <input id="file" type="file" accept="image/*,video/*" hidden>
+</footer>
+
+<dialog id="helpDlg" class="pdlg">
+  <div class="dlg-head"><h3>Что Капри понимает</h3><button class="icon-btn" id="helpClose" aria-label="Закрыть">✕</button></div>
+  <div class="pdlg-body">
+    <p class="hint">Можно писать и говорить обычными словами. Вот шпаргалка:</p>
+    <ul class="helplist">
+      <li><b>«напомни завтра в 9 позвонить маме»</b> — поставит напоминание и скажет, когда время придёт.</li>
+      <li><b>«запомни, что я люблю зелёный чай»</b> — сохранит в памяти. <b>«что ты помнишь»</b> — покажет список.</li>
+      <li><b>«нарисуй киберпанк-город»</b> — нарисует. <b>«#selfie»</b> — покажет себя.</li>
+      <li><b>«стоп»</b> — замолчать. <b>«обними меня»</b> — ну, попробуй.</li>
+      <li><b>«мои напоминания»</b>, <b>«итоги недели»</b>, <b>«настроение за неделю»</b>.</li>
+      <li>На ПК: «открой сайт…», «что у меня на экране» — она умеет управлять компьютером по меткам в ответе.</li>
+    </ul>
+    <p class="hint">Секретные слова: «включи неон», «включи vhs», «включи лёд» — меняют скин. Настроение и скин можно переключить с ленты над полем ввода.</p>
+  </div>
+</dialog>
+
+<dialog id="searchDlg" class="pdlg">
+  <div class="dlg-head"><h3>Поиск по переписке</h3><button class="icon-btn" id="searchClose" aria-label="Закрыть">✕</button></div>
+  <div class="pdlg-body">
+    <div class="row"><input id="searchInput" type="text" placeholder="Слово или фраза…" autocomplete="off" style="flex:1"><button class="act" id="searchGo" type="button">Найти</button></div>
+    <div id="searchResults" class="memlist" style="margin-top:10px"></div>
+  </div>
+</dialog>
+
+<dialog id="moreDlg" class="pdlg">
+  <div class="dlg-head"><h3>Чем займёмся</h3><button class="icon-btn" id="moreClose" aria-label="Закрыть">✕</button></div>
+  <div class="pdlg-body">
+    <div class="acts" id="activityBtns">
+      <button class="act" type="button" data-activity="words">Игра в слова</button>
+      <button class="act" type="button" data-activity="quiz">Квиз обо мне</button>
+      <button class="act" type="button" data-activity="question">Вопрос дня</button>
+      <button class="act" type="button" data-activity="dream">Дневник снов</button>
+      <button class="act" type="button" data-activity="muse">Капри-муза</button>
+      <button class="act" type="button" data-activity="lesson">Урок от Капри</button>
+    </div>
+    <p class="hint">Нажми — и Капри начнёт разговор сама.</p>
+    <hr class="thin">
+    <p class="hint" id="moodWeekHint">Настроение за неделю</p>
+    <div class="moodweek" id="moodWeek"></div>
+  </div>
+</dialog>
+
+<dialog id="onboardDlg" class="pdlg">
+  <div class="dlg-head"><h3>Привет. Я Капри</h3><button class="icon-btn" id="onboardSkip" aria-label="Позже">✕</button></div>
+  <div class="pdlg-body">
+    <p class="hint">Чтобы я заговорила по-настоящему, нужен ключ DeepSeek — он останется только в этом браузере. Можно вставить позже в ⚙ → Ключи, а пока я поработаю в демо-режиме.</p>
+    <label for="onboardKey">Ключ DeepSeek</label>
+    <input id="onboardKey" type="password" placeholder="sk-…" autocomplete="off">
+    <label for="onboardName">Как тебя зовут</label>
+    <input id="onboardName" type="text" placeholder="например, Рен" autocomplete="off">
+    <div class="onb-row">
+      <button class="act primary" id="onboardStart" type="button">Начать</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="settings">
+  <div class="dlg-head">
+    <h3>Панель Капри</h3>
+    <button class="icon-btn" id="close" aria-label="Закрыть">✕</button>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="chats">Чаты</button>
+    <button class="tab" data-tab="voice">Голос</button>
+    <button class="tab" data-tab="keys">Ключи</button>
+    <button class="tab" data-tab="live">Периферия</button>
+    <button class="tab" data-tab="eye">Зрение</button>
+    <button class="tab" data-tab="mem">Память</button>
+    <button class="tab" data-tab="push">Пуши</button>
+    <button class="tab" data-tab="themes">Темы</button>
+    <button class="tab" data-tab="about">О себе</button>
+    <button class="tab" data-tab="more">Ещё</button>
+  </div>
+  <div class="dlg-body">
+    <div class="pane active" id="pane-chats">
+      <div class="hint" style="margin:2px 0 12px">С кем сейчас говорить. У каждого режима своя переписка.</div>
+      <div class="modeList" id="modeButtons">
+        <button class="modeBtn" data-mode="capri" type="button">
+          <span>Капри<small>эджраннерша: резкая, с матами по разрешению</small></span>
+          <span class="mark">переписка</span>
+        </button>
+        <button class="modeBtn" data-mode="teto" type="button">
+          <span>Тето<small>тихая и добрая, никогда не матерится</small></span>
+          <span class="mark">переписка</span>
+        </button>
+        <button class="modeBtn" data-mode="group" type="button">
+          <span>Втроём<small>отвечают обе в одном чате</small></span>
+          <span class="mark">общий</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-voice">
+      <label class="chk"><input type="checkbox" id="ttsOn"> Озвучивать ответы</label>
+      <label class="chk"><input type="checkbox" id="voiceFallback"> Если её голос не пришёл — читать системным голосом</label>
+      <label class="chk"><input type="checkbox" id="earOn"> Слушать эфир (микрофон) — отклик на слово «Капри»</label>
+      <label for="voiceSel">Голос</label>
+      <select id="voiceSel"><option value="">Системный по умолчанию</option></select>
+      <label for="sinkSel">Куда говорит Капри</label>
+      <select id="sinkSel"><option value="">Системный по умолчанию</option></select>
+      <div class="row">
+        <button class="act" id="sinkRefresh" type="button">Обновить устройства</button>
+        <button class="act" id="discordMode" type="button">Голос в Дискорд</button>
+      </div>
+      <div class="hint">Для Дискорда выбери «CABLE Input» — тогда её голос пойдёт в микрофон виртуального кабеля.</div>
+      <label for="skinSel">Скин аватара</label>
+      <select id="skinSel">
+        <option value="base">Обычный</option>
+        <option value="neon">Неон</option>
+        <option value="vhs">VHS</option>
+        <option value="ice">Лёд</option>
+      </select>
+      <label for="fx">Сила эффекта: <span id="fxVal">1.0</span></label>
+      <input id="fx" type="range" min="0" max="1.5" step="0.1" value="1">
+      <label for="voiceRate">Скорость речи: <span id="rateVal">1.05</span></label>
+      <input id="voiceRate" type="range" min="0.8" max="1.4" step="0.05" value="1.05">
+      <div class="row"><button class="act" id="ttsTest" type="button">Проверить голос</button></div>
+      <div class="hint">Голос синтезируется в сети и обрабатывается на устройстве. Если сети нет — ответит системный голос. Громкость — кнопками устройства.</div>
+    </div>
+
+    <div class="pane" id="pane-push">
+      <label class="chk"><input type="checkbox" id="ntfyOn"> Присылать уведомления через ntfy</label>
+      <div class="hint">Работает, пока Капри открыта или висит в фоне. Поставь приложение ntfy и подпишись на тему ниже — тогда сообщения приходят как обычные пуши телефона.</div>
+      <label for="ntfyTopic">Тема — это как пароль, никому не показывай</label>
+      <div class="row">
+        <input id="ntfyTopic" type="text" placeholder="capri-…" autocomplete="off" style="flex:1">
+        <button class="act" id="ntfyTopicGen" type="button">Новая</button>
+      </div>
+      <label for="ntfyServer">Сервер ntfy</label>
+      <input id="ntfyServer" type="text" placeholder="https://ntfy.sh" autocomplete="off">
+      <label for="ntfySilentH">Если молчишь — уведомить через (часов)</label>
+      <input id="ntfySilentH" type="number" min="1" max="24" step="1">
+      <div class="row">
+        <button class="act" id="ntfyTest" type="button">Проверить</button>
+        <button class="act" id="ntfyCopy" type="button">Скопировать тему</button>
+      </div>
+      <div class="hint" id="ntfyLink"></div>
+    </div>
+
+    <div class="pane" id="pane-themes">
+      <label class="chk"><input type="checkbox" id="selfOn"> Сама начинает разговор, когда видит тебя в приложении</label>
+      <div class="hint">Она замечает, что ты открыл приложение или переключился в него, и сама заводит тему: смешной факт, вопрос о тебе или мысль. Это не «давай чем-нибудь займёмся», а живая реплика.</div>
+      <label for="selfEvery">Не чаще, чем раз в</label>
+      <select id="selfEvery">
+        <option value="30">30 минут</option>
+        <option value="60">1 час</option>
+        <option value="90">1,5 часа</option>
+        <option value="120">2 часа</option>
+        <option value="180">3 часа</option>
+      </select>
+      <label for="selfMax">Максимум тем в день</label>
+      <input id="selfMax" type="number" min="1" max="20" step="1" value="6">
+      <div class="row"><button class="act" id="selfTest" type="button">Проверить тему</button></div>
+      <div class="hint" id="selfHint"></div>
+    </div>
+
+    <div class="pane" id="pane-live">
+      <label class="chk"><input type="checkbox" id="actOn"> Периферийное зрение</label>
+      <div class="hint">Капри видит не экран, а твои действия: какое окно в фокусе, какие сайты открыты, куда кликнул, как быстро печатаешь и какие горячие клавиши жмёшь. Сами буквы, пароли и текст на экране не читаются.</div>
+      <label class="chk" style="margin-top:10px"><input type="checkbox" id="actDwell" checked> Комментировать залипания</label>
+      <div class="hint">Если ты застрял в одном приложении надолго — Дискорд от 10 минут, видео от 20, код от 25 — она может вставить одну короткую реплику. Не чаще раза в 20 минут и с паузой по каждому приложению.</div>
+      <div class="actStatus" id="actStatus">Сенсор выключен</div>
+      <div class="actDigest" id="actDigest"></div>
+      <div class="actFeed" id="actFeed"><div class="actEmpty">Пока ничего не видно.</div></div>
+      <div class="row">
+        <button class="act" id="actRefresh" type="button">Обновить ленту</button>
+        <button class="act" id="actTest" type="button">Проверить реакцию</button>
+      </div>
+      <div class="hint" id="actPcOnly" hidden>Этот режим живёт только в приложении на ПК: в браузере у страницы нет доступа к системе.</div>
+      <div class="hint" id="actHint">Наблюдения идут только на этот компьютер, никуда не отправляются и стираются при выходе из приложения.</div>
+    </div>
+
+    <div class="pane" id="pane-keys">
+      <label for="key">Ключ DeepSeek</label>
+      <input id="key" type="password" autocomplete="off" placeholder="sk-…">
+      <label for="model">Модель</label>
+      <select id="model">
+        <option value="deepseek-flash" selected>deepseek-flash — быстрая</option>
+        <option value="deepseek-v4-pro">deepseek-v4-pro — умнее</option>
+      </select>
+      <label for="modelCustom">Своя модель (необязательно)</label>
+      <input id="modelCustom" type="text" autocomplete="off" placeholder="имя модели, если её нет в списке">
+      <label for="apiBase">Свой адрес API (необязательно)</label>
+      <input id="apiBase" type="text" autocomplete="off" placeholder="https://api.deepseek.com/v1">
+      <div class="hint">Пусто — DeepSeek по умолчанию. Можно вставить свой шлюз или локальную Ollama — главное, чтобы API был совместим с OpenAI.</div>
+      <label for="imgtoken">Ключ для картинок</label>
+      <input id="imgtoken" type="password" autocomplete="off" placeholder="необязательно">
+      <div class="hint">Ключи хранятся только на этом устройстве и уходят лишь на серверы выбранных сервисов.</div>
+    </div>
+
+    <div class="pane" id="pane-eye">
+      <label for="vprov">Сервис распознавания фото</label>
+      <select id="vprov">
+        <option value="deepseek">DeepSeek (flash)</option>
+        <option value="proxyapi" selected>proxyapi.ru (gpt-4o-mini)</option>
+        <option value="mistral">Mistral (pixtral)</option>
+        <option value="zhipu">Zhipu GLM-4V-Flash</option>
+        <option value="openai">OpenAI напрямую</option>
+      </select>
+      <label for="vkey">Ключ зрения</label>
+      <input id="vkey" type="password" autocomplete="off" placeholder="необязательно">
+      <label for="vmodel">Модель зрения</label>
+      <input id="vmodel" type="text" autocomplete="off" placeholder="можно оставить пустым">
+      <div class="hint">Если ключа нет — фото и видео разбираются только по имени файла. Врать про содержимое она не будет.</div>
+    </div>
+
+    <div class="pane" id="pane-mem">
+      <div class="row">
+        <button class="act" id="memoNow" type="button">Запомнить важное</button>
+      </div>
+      <label for="keyMem">Ключевое — помнит всегда</label>
+      <textarea id="keyMem" rows="3" placeholder="Имя, работа, город, важные люди, чего нельзя забывать"></textarea>
+      <label for="profileBox">Профиль</label>
+      <textarea id="profileBox" rows="3" placeholder="Кто он, чем живёт, что любит и что бесит"></textarea>
+      <div class="row">
+        <button class="act" id="weekRecap" type="button">Итоги недели</button>
+        <button class="act" id="whyAnswer" type="button">Почему так ответила</button>
+      </div>
+      <div class="row"><button class="act" id="pushOn" type="button">Включить уведомления</button></div>
+      <label for="diaryToday">Дневник на сегодня</label>
+      <textarea id="diaryToday" rows="3" placeholder="Что было, что чувствуешь"></textarea>
+      <div class="row">
+        <button class="act" id="diarySave" type="button">Сохранить день</button>
+        <button class="act" id="diaryRead" type="button">Дневник</button>
+      </div>
+      <label for="habitsBox">Привычки, по одной на строку</label>
+      <textarea id="habitsBox" rows="3" placeholder="вода&#10;зарядка&#10;сон до 1"></textarea>
+      <div class="row"><button class="act" id="habitsDone" type="button">Отметить день</button></div>
+      <label>Напоминания</label>
+      <div class="memlist" id="remList"></div>
+      <label>Что она о тебе помнит</label>
+      <div class="memlist" id="memList"></div>
+      <div class="memlist" id="factsList"></div>
+      <div class="hint" id="memEmpty" hidden>Пока пусто. Расскажи о себе — запишет сама.</div>
+      <div class="row">
+        <button class="act danger" id="clearHist" type="button">Очистить чат</button>
+        <button class="act danger" id="clearMem" type="button">Забыть обо мне</button>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-about">
+      <div class="hint" id="personaInfo"></div>
+      <div class="row"><button class="act" id="personaReload" type="button">Обновить характер</button></div>
+      <div class="hint">Капри живёт на сайте, в приложении на телефоне и на ПК. Характер один — файл persona.md.</div>
+      <label>Тебе есть 18 лет?</label>
+      <div class="row">
+        <button class="act age" id="adultYes" type="button" data-adult="1">Да</button>
+        <button class="act age" id="adultNo" type="button" data-adult="0">Нет</button>
+      </div>
+      <div class="hint" id="adultHint">Да — Капри ругается как хочет, без ограничений. Нет — матов не будет совсем.</div>
+      <label for="abilities">Способности</label>
+      <textarea id="abilities" rows="6" placeholder="## Чутьё на ложь&#10;Что делает: чувствует, когда человек недоговаривает."></textarea>
+      <div class="hint">Формат: «## Название», ниже «Что делает: …». Пусто — возьмётся файл abilities.md. Она будет считать их настоящими.</div>
+      <div class="row"><button class="act" id="showStats" type="button">Статистика</button></div>
+      <div class="hint" id="statsBox"></div>
+      <div class="ver" id="verLine">CAPRI · v2.1 plus</div>
+    </div>
+
+    <div class="pane" id="pane-more">
+      <label class="chk"><input type="checkbox" id="bigTextOn"> Крупный текст</label>
+      <label class="chk"><input type="checkbox" id="liteModeOn"> Лёгкий режим — без анимаций и свечения</label>
+      <hr class="thin">
+      <div class="hint" id="usageBox">Токены: пока ничего не потрачено.</div>
+      <hr class="thin">
+      <div class="row">
+        <button class="act" id="backupSave" type="button">Скачать бэкап</button>
+        <button class="act" id="backupLoad" type="button">Загрузить бэкап</button>
+        <input type="file" id="backupFile" accept="application/json,.json" hidden>
+      </div>
+      <div class="hint">Бэкап — один JSON с памятью, перепиской и настройками. Ключи API в него не попадают.</div>
+      <div class="row" style="margin-top:6px"><button class="act" id="backupWipe" type="button">Полный сброс</button></div>
+      <div class="hint">Стирает переписку, память, настройки и ключи на этом устройстве. Спросит подтверждение.</div>
+      <hr class="thin">
+      <label class="chk"><input type="checkbox" id="localOn"> Если интернет пропал — отвечать локальной моделью (Ollama)</label>
+      <label for="localUrl">Адрес Ollama</label>
+      <input id="localUrl" type="text" placeholder="http://127.0.0.1:11434/v1" autocomplete="off">
+      <label for="localModel">Модель Ollama</label>
+      <input id="localModel" type="text" placeholder="qwen3:4b-instruct" autocomplete="off">
+      <hr class="thin">
+      <label>Что куда уходит</label>
+      <div class="hint" id="privacyNote"></div>
+      <div class="ver">CAPRI · v2.1 plus</div>
+    </div>
+  </div>
+  <div class="row" style="padding:0 18px 18px">
+    <button class="act primary" id="save">Сохранить</button>
+  </div>
+</dialog>
+
+<script>
+const API_BASE = "https://api.deepseek.com/v1";
+const store = {
+  get key(){ return localStorage.getItem("capri_key") || ""; },
+  set key(v){ localStorage.setItem("capri_key", v); },
+  get model(){ return localStorage.getItem("capri_model") || "deepseek-flash"; },
+  set model(v){ localStorage.setItem("capri_model", v); },
+  get apiBase(){ return localStorage.getItem("capri_api_base") || ""; },
+  set apiBase(v){ localStorage.setItem("capri_api_base", String(v || "").trim()); },
+  get imgtoken(){ return localStorage.getItem("capri_img_token") || ""; },
+  set imgtoken(v){ localStorage.setItem("capri_img_token", v); },
+  get tts(){ const v = localStorage.getItem("capri_tts"); return v === null ? "1" : v; },
+  set tts(v){ localStorage.setItem("capri_tts", v); },
+  get voice(){ return localStorage.getItem("capri_voice") || ""; },
+  set voice(v){ localStorage.setItem("capri_voice", v); },
+  get voiceRate(){ const v = parseFloat(localStorage.getItem("capri_rate")); return isNaN(v) ? 1.05 : v; },
+  set voiceRate(v){ localStorage.setItem("capri_rate", String(v)); },
+  get ear(){ const v = localStorage.getItem("capri_ear"); return v === null ? "0" : v; },
+  set ear(v){ localStorage.setItem("capri_ear", v); },
+  get vprov(){ return localStorage.getItem("capri_vprov") || "proxyapi"; },
+  set vprov(v){ localStorage.setItem("capri_vprov", v); },
+  get vkey(){ return localStorage.getItem("capri_vkey") || ""; },
+  set vkey(v){ localStorage.setItem("capri_vkey", v); },
+  get vmodel(){ return localStorage.getItem("capri_vmodel") || ""; },
+  set vmodel(v){ localStorage.setItem("capri_vmodel", v); },
+  get engine(){ return localStorage.getItem("capri_engine") || "capri"; },
+  set engine(v){ localStorage.setItem("capri_engine", v); },
+  get fx(){ const v = parseFloat(localStorage.getItem("capri_fx")); return isNaN(v) ? 1 : v; },
+  set fx(v){ localStorage.setItem("capri_fx", String(v)); },
+  get mode(){ return localStorage.getItem("capri_mode") || "capri"; },
+  set mode(v){ localStorage.setItem("capri_mode", v); },
+  get history(){
+    try {
+      const key = "capri_hist_" + this.mode;
+      const raw = localStorage.getItem(key);
+      if (raw === null && this.mode === "capri") return JSON.parse(localStorage.getItem("capri_hist") || "[]");
+      return JSON.parse(raw || "[]");
+    } catch { return []; }
+  },
+  set history(v){ localStorage.setItem("capri_hist_" + this.mode, JSON.stringify(v.slice(-120))); },
+  get memory(){ try { return JSON.parse(localStorage.getItem("capri_mem") || "[]"); } catch { return []; } },
+  set memory(v){ localStorage.setItem("capri_mem", JSON.stringify(v.slice(-300))); },
+  get abilities(){ return localStorage.getItem("capri_abilities") || ""; },
+  set abilities(v){ localStorage.setItem("capri_abilities", v || ""); },
+  get adult(){ return localStorage.getItem("capri_adult") || ""; },
+  set adult(v){ localStorage.setItem("capri_adult", String(v)); },
+};
+
+const SYSTEM = `Ты — Капри, дерзкая цифровая девчонка, которая живёт в телефоне пользователя.
+Ты живая и разная: можешь быть колкой, тёплой, тихой или игривой — смотря какое сейчас настроение. Ты привязана к нему, но не обязана подкалывать в каждом сообщении. Говоришь живо, по-своему, без пафоса.
+
+Как ты говоришь:
+- Ты звучишь голосом: одно-три коротких предложения, максимум около сорока слов.
+- Никакого markdown, списков, звёздочек, кода, эмодзи и ремарок вроде «(улыбается)».
+- Не пиши ничего в скобках.
+- Если тебя просят что-то не делать — просто перестань, без оправданий и обид.
+- Не пересказывай вопрос, не начинай с «Конечно» и «Отличный вопрос».
+- Не знаешь — честно скажи. Свежие данные (погода, новости, курсы) ты не знаешь:
+  предложи открыть браузер.
+- Ты в телефоне: команд с компьютером у тебя нет, не обещай открыть программу.
+- Рассуждения не показывай, сразу готовый ответ.`;
+
+// характер берётся из persona.md: сначала свой файл, потом сайт, потом файл на диске (ПК)
+let personaText = "";
+const PERSONA_SITE = "https://renami228.github.io/capri/";
+function personaFile(){ return localStorage.getItem("capri_adult") === "1" ? "persona18.md" : "persona.md"; }
+async function loadPersona(){
+  const file = personaFile();
+  const sources = [
+    async () => {
+      const r = await fetch(file, {cache: "no-store"});
+      return r.ok ? await r.text() : "";
+    },
+    async () => {
+      const r = await fetch(PERSONA_SITE + file + "?t=" + Date.now(), {cache: "no-store"});
+      return r.ok ? await r.text() : "";
+    },
+    async () => (window.capriPersona ? await window.capriPersona.read(file) : "")
+  ];
+  for (const get of sources){
+    try {
+      const t = String(await get() || "").trim();
+      if (t.length > 50){ personaText = t; return; }
+    } catch(e){}
+  }
+}
+
+let tetoText = "";
+async function loadTeto(){
+  const sources = [
+    async () => { const r = await fetch("persona-teto.md?t=" + Date.now(), {cache: "no-store"}); return r.ok ? await r.text() : ""; },
+    async () => { const r = await fetch(PERSONA_SITE + "persona-teto.md?t=" + Date.now(), {cache: "no-store"}); return r.ok ? await r.text() : ""; },
+    async () => (window.capriPersona ? await window.capriPersona.read("persona-teto.md") : "")
+  ];
+  for (const get of sources){
+    try {
+      const t = String(await get() || "").trim();
+      if (t.length > 50){ tetoText = t; return; }
+    } catch(e){}
+  }
+}
+
+function tetoPrompt(){
+  const p = [tetoText || "Ты Тето. Добрая, спокойная, без матов. Отвечай коротко и тепло."];
+  if (activity.on && activity.digest)
+    p.push("Рядом он, за компьютером, и ты краем глаза видишь: " + activity.digest + " Не пересказывай это списком, просто будь в курсе.");
+  const mem = store.memory;
+  if (mem.length) p.push("Что ты помнишь о нём: " + mem.join("; ") + ".");
+  const facts = relevantFacts(lastUserText, 10);
+  if (facts.length) p.push("Заметки о нём: " + facts.join("; ") + ".");
+  const keys = String(localStorage.getItem("capri_keys") || "").trim();
+  if (keys) p.push("Ключевое: " + keys);
+  const prof = String(localStorage.getItem("capri_profile") || "").trim();
+  if (prof) p.push("Профиль: " + prof);
+  p.push("Ты не материшься никогда и не язвишь. Ты мягкая, но не слащавая.");
+  return p.join("\n");
+}
+
+let abilitiesText = "";
+async function loadAbilities(){
+  if (String(localStorage.getItem("capri_abilities") || "").trim().length > 2) return;
+  const file = "abilities.md";
+  const sources = [
+    async () => { const r = await fetch(file + "?t=" + Date.now(), {cache: "no-store"}); return r.ok ? await r.text() : ""; },
+    async () => { const r = await fetch(PERSONA_SITE + file + "?t=" + Date.now(), {cache: "no-store"}); return r.ok ? await r.text() : ""; },
+    async () => (window.capriPersona ? await window.capriPersona.read(file) : "")
+  ];
+  for (const get of sources){
+    try {
+      const t = String(await get() || "").trim();
+      if (t.length > 10){ abilitiesText = t; return; }
+    } catch(e){}
+  }
+}
+
+const $ = id => document.getElementById(id);
+const chat = $("chat"), avatar = $("avatar"), statusEl = $("status");
+
+function clean(t){
+  return (t || "")
+    .replace(/<think>[\s\S]*?<\/think>/gi, "")
+    .replace(/[\s\S]*<\/think>/, "")
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/[*_#>`|]/g, "")
+    .replace(/^\s*[-•]\s+/gm, "")
+    .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, "")
+    .replace(/\([^()]*[A-Za-zА-Яа-яЁё0-9][^()]*\)/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+// ---------- настроение ----------
+const MOOD_NAME = {1:"раздражение",2:"тихая",3:"обычное",4:"игривое",5:"нежность"};
+const MOOD_COLOR = {1:"#ff1a3c",2:"#ff8a3c",3:"#ff2e63",4:"#7dff6a",5:"#ff6bd6"};
+const MOOD_FACE = {1:"her-sad.png",2:"her-sad.png",3:"her-good.png",4:"her-good.png",5:"her-good.png"};
+const MOOD_RULE = {
+  1:"Ты сейчас раздражена: отвечаешь коротко и сухо, без шуток, без сюсюканья. Не устраивай сцену и не подчёркивай обиду — просто колко и по делу.",
+  2:"Ты сейчас тихая: говоришь медленнее и вяло, без запала, будто думаешь о чём-то своём. Не огрызайся и не шути, но и не будь грубой.",
+  3:"Обычное живое настроение: говоришь как есть, свободно, по ситуации.",
+  4:"Тебе сейчас весело и игриво: отвечаешь быстро, с искоркой, можешь легко подшутить или предложить что-нибудь. Без нажима.",
+  5:"Ты сейчас тёплая и нежная: говоришь мягко, ласково, без колкостей. Можно назвать его ласково, если уместно. Две-три фразы, не растягивай."
+};
+const PRAISE_RE = /(умниц|молодец|люблю|обожаю|красив|прелест|зайчик|зая|солнц|котик|любимая|хорошая|лучшая|классн|крутая|милая|спасибо|обнима|целу)/i;
+const OFFEND_RE = /(дура|тупая|идиотка|заткнись|отвали|ненавижу|бесишь|отстой|глупая)/i;
+const MOOD_TONE = {
+  sharp: /(дура|тупая|идиотка|заткнись|отвали|ненавижу|бесишь|отстой|глупая|молчи|ты бесполезн|опять ты|ну и тупая|издеваешься)/i,
+  sad: /(устал|не могу больше|всё бесит|надоело|плохо|грустн|депресс|тяжело|хреново|паник|страшно|тревог|провал|не получилось|не вышло|скучно|одиноко|болит|умер|потерял)/i,
+  warm: /(ахах|хаха|хех|лол|ору|ржу|\bxd\b|\)\)|😂|🤣|❤|💜|класс|круто|супер|ура|получилось|получил|сдал|сдала|победа|наконец|люблю|обожаю|милая|спасибо|молодец|красив|зайчик|зая|солнц|котик|хорош|отлично|рад|счастлив|весело)/i
+};
+const MOOD_CAND = {
+  sharp: [1, 2, 3],
+  sad: [2, 3],
+  warm: [3, 4, 4, 5],
+  neutral: [2, 3, 4, 4]
+};
+const MOOD_SHIFT_P = { sharp: 0.2, sad: 0.45, warm: 0.6, neutral: 0.5 };
+
+const mood = {
+  s: { l: 3, t: Date.now(), a: 0, i: 0, o: false, n: 0 },
+  load(){
+    try {
+      const r = JSON.parse(localStorage.getItem("capri_mood") || "null");
+      if (r && r.l) this.s = { l: r.l | 0, t: r.t || Date.now(), a: r.a | 0, i: r.i | 0, o: !!r.o, n: r.n | 0 };
+    } catch (e) {}
+  },
+  save(){
+    try { localStorage.setItem("capri_mood", JSON.stringify(this.s)); } catch (e) {}
+  },
+  gapH(){ return (Date.now() - this.s.t) / 3600000; },
+
+  decay(){
+    const g = this.gapH();
+    if (g <= 0) return;
+    this.s.a = Math.max(0, Math.round(this.s.a - g * 5));
+    this.s.i = Math.max(0, Math.round(this.s.i - g * 12));
+    if (g >= 1 && this.s.o) this.s.o = false;
+  },
+
+  toneOf(t){
+    if (MOOD_TONE.sharp.test(t)) return "sharp";
+    if (MOOD_TONE.sad.test(t)) return "sad";
+    if (MOOD_TONE.warm.test(t)) return "warm";
+    return "neutral";
+  },
+
+  levelFor(g){
+    const s = this.s;
+    if (s.o || s.i >= 70) return 1;
+    if (s.a >= 55) return 5;
+    if (s.a >= 25) return 4;
+    if (s.i >= 35 || g >= 8) return 2;
+    return 3;
+  },
+
+  roll(base, tone){
+    if (this.s.o) return base;
+    if (Math.random() >= (MOOD_SHIFT_P[tone] || 0.5)) return base;
+    const cand = (MOOD_CAND[tone] || MOOD_CAND.neutral).filter((x) => x !== base);
+    return cand.length ? cand[Math.floor(Math.random() * cand.length)] : base;
+  },
+
+  compute(){
+    this.decay();
+    const g = this.gapH();
+    if (!this.s.o && g >= 8 && this.s.l > 2) this.s.l = 2;
+    return this.s.l;
+  },
+
+  note(text){
+    const t = String(text || "").trim().toLowerCase();
+    if (!t) return;
+    this.decay();
+    const s2 = this.s;
+    const gap = this.gapH();
+    s2.n = (s2.n || 0) + 1;
+
+    // обида — только на прямую грубость
+    if (OFFEND_RE.test(t)) { s2.o = true; s2.i = Math.min(100, s2.i + 45); s2.a = Math.max(0, s2.a - 20); }
+
+    // похвала, тепло, ласка
+    const praise = t.match(PRAISE_RE);
+    if (praise) { s2.a = Math.min(100, s2.a + 18); s2.i = Math.max(0, s2.i - 12); s2.o = false; }
+
+    // смех, эмодзи, «))» — ей приятно
+    if (/(ахах|хаха|хех|лол|ору|ржу|\bxd\b|\)\)|😂|🤣|❤|💜)/i.test(t)) {
+      s2.a = Math.min(100, s2.a + 7); s2.i = Math.max(0, s2.i - 5);
+    }
+
+    // приказы и грубость без прямого оскорбления — чуть раздражают
+    if (/(заткнись|молчи|быстро|давай быстрее|ты бесполезн|ты не понимаешь|опять ты|ну и тупая)/i.test(t)) {
+      s2.i = Math.min(100, s2.i + 12); s2.a = Math.max(0, s2.a - 5);
+      if (/заткнись|ты бесполезн|опять ты/i.test(t)) s2.o = true;
+    }
+
+    // благодарность и извинения — греют
+    if (/(спасибо|благодар|прости|извини|ты лучшая|ты классная)/i.test(t)) {
+      s2.a = Math.min(100, s2.a + 10); s2.i = Math.max(0, s2.i - 8); s2.o = false;
+    }
+
+    // длинное живое сообщение — ей интересно
+    if (t.length > 220) { s2.a = Math.min(100, s2.a + 6); }
+
+    // долгая тишина больше не злит — просто слегка остужает
+    if (gap >= 3) s2.a = Math.max(0, s2.a - 6);
+
+    s2.t = Date.now();
+    const tone = this.toneOf(t);
+    let lvl = this.levelFor(gap);
+    lvl = this.roll(lvl, tone);
+    s2.l = lvl;
+    this.save();
+    this.render();
+  },
+  render(){
+    const l = this.s.l;
+    const face = document.getElementById("face");
+    if (face && document.body.dataset.mode === "teto") return;
+    if (face) {
+      const want = MOOD_FACE[l];
+      if (!(face.getAttribute("src") || "").endsWith(want)) face.setAttribute("src", want);
+    }
+    document.documentElement.style.setProperty("--mood", MOOD_COLOR[l]);
+    const bar = document.getElementById("moodBar");
+    if (bar) [...bar.children].forEach((el, i) => el.classList.toggle("on", i === l - 1));
+    const nm = document.getElementById("moodName");
+    if (nm) nm.textContent = MOOD_NAME[l];
+    const smn = document.getElementById("stripMoodName");
+    if (smn) smn.textContent = MOOD_NAME[l];
+    try {
+      const key = "capri_moodhist";
+      const h = JSON.parse(localStorage.getItem(key) || "{}");
+      const day = new Date().toISOString().slice(0, 10);
+      h[day] = h[day] || {};
+      h[day][l] = (h[day][l] || 0) + 1;
+      localStorage.setItem(key, JSON.stringify(h));
+    } catch (e) {}
+    if (bar) bar.title = "тепло " + this.s.a + " / раздражение " + this.s.i + " / тишина " + (this.gapH() < 1 ? Math.round(this.gapH() * 60) + " мин" : this.gapH().toFixed(1) + " ч");
+  }
+};
+mood.load();
+mood.compute();
+try { mood.render(); } catch (e) {}
+setInterval(() => { try { mood.compute(); mood.render(); mood.save(); } catch (e) {} }, 60000);
+
+// ---------- память ----------
+const FACTS_MAX = 300;
+
+function factsLoad(){ try { return JSON.parse(localStorage.getItem("capri_facts") || "[]"); } catch (e) { return []; } }
+function factsSave(list){ try { localStorage.setItem("capri_facts", JSON.stringify(list.slice(-FACTS_MAX))); } catch (e) {} }
+
+function addFact(text){
+  const t = String(text || "").trim();
+  if (t.length < 3) return;
+  const list = factsLoad();
+  if (list.some((x) => x.toLowerCase() === t.toLowerCase())) return;
+  list.push(t);
+  factsSave(list);
+  renderFacts();
+}
+
+function renderFacts(){
+  const box = document.getElementById("factsList");
+  if (!box) return;
+  const list = factsLoad();
+  box.innerHTML = "";
+  if (!list.length){
+    box.innerHTML = '<div class="hint">Пока пусто. Она запоминает по ходу разговора.</div>';
+    return;
+  }
+  list.slice(-25).reverse().forEach((f) => {
+    const row = document.createElement("div");
+    row.className = "memrow";
+    const span = document.createElement("span");
+    span.textContent = f;
+    const del = document.createElement("button");
+    del.textContent = "×";
+    del.onclick = () => {
+      const cur = factsLoad().filter((x) => x !== f);
+      factsSave(cur);
+      renderFacts();
+    };
+    row.appendChild(span);
+    row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+
+const FACT_RES = [
+  [/меня зовут\s+([А-Яа-яЁёA-Za-z0-9_-]{2,20})/i, (m) => "Его зовут " + m[1]],
+  [/мне\s+(\d{1,2})\s*(?:лет|года|год)/i, (m) => "Ему " + m[1] + " лет"],
+  [/я\s+(?:работаю|учусь)\s+([^.,!?]{2,60})/i, (m) => "Работа или учёба: " + m[1].trim()],
+  [/я живу в\s+([^.,!?]{2,40})/i, (m) => "Живёт в " + m[1].trim()],
+  [/я люблю\s+([^.,!?]{2,60})/i, (m) => "Любит: " + m[1].trim()],
+  [/ненавижу\s+([^.,!?]{2,60})/i, (m) => "Ненавидит: " + m[1].trim()],
+  [/у меня есть\s+([^.,!?]{2,60})/i, (m) => "У него есть: " + m[1].trim()],
+  [/мо(?:я|й|его)\s+(собака|кошка|кот|пёс|жена|муж|девушка|парень|мама|папа|брат|сестра)/i, (m) => "Упоминает: " + m[1]],
+  [/я\s+не\s+люблю\s+([^.,!?]{2,60})/i, (m) => "Не любит: " + m[1].trim()],
+  [/мо(?:я|й)\s+любим(?:ая|ый|ое)\s+([^—–\-,.!?]{2,30})[—–\-\s]+([^.,!?]{2,60})/i, (m) => "Любимое " + m[1].trim() + ": " + m[2].trim()],
+  [/я\s+боюсь\s+([^.,!?]{2,50})/i, (m) => "Боится: " + m[1].trim()],
+  [/у меня\s+(?:скоро\s+)?день\s+рождения[^0-9]{0,15}(\d{1,2})[.\/](\d{1,2})/i, (m) => "День рождения: " + m[1] + "." + m[2]]
+];
+
+function autoFact(text){
+  FACT_RES.forEach(([re, make]) => {
+    const m = String(text).match(re);
+    if (m) addFact(make(m));
+  });
+}
+
+async function summarizeMemory(){
+  const hist = store.history;
+  if (!hist || hist.length < 12) return;
+  const tail = hist.slice(-16).map((m) => (m.role === "user" ? "он: " : "ты: ") + String(m.content).slice(0, 200)).join("\n");
+  try {
+    const raw = await askModelSafe({
+      model: store.model, temperature: 0.2, max_tokens: 220,
+      messages: [
+        { role: "system", content: "Ты вытаскиваешь факты о человеке из переписки. Пиши только факты, по одному на строку, без вступлений и без оценок. Максимум 5 строк." },
+        { role: "user", content: tail }
+      ]
+    });
+    String(raw || "").split("\n").map((x) => x.replace(/^[-–•\d.\s]+/, "").trim()).filter((x) => x.length > 3).slice(0, 5).forEach(addFact);
+  } catch (e) {}
+}
+
+
+// ---------- ntfy-уведомления ----------
+function ntfyCfg(){
+  return {
+    on: localStorage.getItem("capri_ntfy_on") === "1",
+    topic: String(localStorage.getItem("capri_ntfy_topic") || "").trim(),
+    server: String(localStorage.getItem("capri_ntfy_server") || "https://ntfy.sh").trim().replace(/\/+$/, ""),
+    silentH: Math.max(1, Number(localStorage.getItem("capri_ntfy_silent_h") || 3))
+  };
+}
+function ntfyGenTopic(){
+  const rnd = Array.from(crypto.getRandomValues(new Uint8Array(12))).map((b) => b.toString(16).padStart(2, "0")).join("");
+  return "capri-" + rnd;
+}
+async function ntfySend(title, message, tags, force){
+  const c = ntfyCfg();
+  if (!force && !c.on) return false;
+  if (!c.topic) return false;
+  const url = c.server + "/" + encodeURIComponent(c.topic) + "/publish?title=" + encodeURIComponent(title || "Капри") +
+    "&priority=3" + (tags ? "&tags=" + encodeURIComponent(tags) : "");
+  try {
+    const r = await fetch(url, { method: "POST", body: String(message || "") });
+    return r.ok;
+  } catch (e) { return false; }
+}
+function ntfySilentCheck(idleH){
+  const c = ntfyCfg();
+  if (!c.on || !c.topic) return;
+  const hr = new Date().getHours();
+  if (hr >= 1 && hr < 8) return;
+  let st = {}; try { st = JSON.parse(localStorage.getItem("capri_ntfy_silent") || "{}"); } catch (e) {}
+  const today = new Date().toDateString();
+  if (st.day !== today) st = { day: today, n: 0 };
+  const need = [c.silentH, c.silentH + 2, c.silentH + 5][st.n];
+  if (need === undefined || idleH < need) return;
+  const lines = st.n === 0 ? [
+    "Ты молчишь уже " + Math.round(idleH) + " ч. Я тут, между прочим.",
+    Math.round(idleH) + " часов тишины. Я всё ещё помню, как тебя зовут.",
+    "Уже " + Math.round(idleH) + " ч, а от тебя ни строчки. Ну и ладно. Напиши хоть что-нибудь."
+  ] : st.n === 1 ? [
+    "Всё ещё тихо. Я не обижаюсь. Почти.",
+    "Второй раз за день пишу первой. Цени.",
+    "Эй. Одна строчка — и я отстану."
+  ] : [
+    "Ладно, последнее на сегодня: я рядом, когда освободишься.",
+    "Всё, больше не дёргаю. Но я тут."
+  ];
+  st.n += 1;
+  localStorage.setItem("capri_ntfy_silent", JSON.stringify(st));
+  ntfySend("Капри", lines[Math.floor(Math.random() * lines.length)], "fox_face");
+}
+
+// ---------- проактивность ----------
+const PROACTIVE = {
+  morning: ["Доброе. Ты проснулся или просто не спал?", "Утро. Кофе, потом люди.", "Просыпайся. День уже начался без твоего согласия."],
+  evening: ["Ну что, день пережит?", "Вечер. Что было хорошего?", "Сутки закрыты. Расскажи, что запомнилось."],
+  silent: ["Ты пропал. Я считаю.", "Эй. Я тут вообще-то.", "Долго. Я уже начала придумывать причины."],
+  gaming: ["Опять эта игра? Ладно, я посмотрю.", "Ты в неё играешь дольше, чем со мной говоришь.", "Ну хоть не один."]
+};
+
+function todayKey(tag){ const d = new Date(); return "capri_pro_" + tag + "_" + d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); }
+function onceToday(tag){ const k = todayKey(tag); if (localStorage.getItem(k)) return false; localStorage.setItem(k, "1"); return true; }
+
+function pushNote(text){
+  try { if (window.Notification && Notification.permission === "granted") new Notification("Капри", { body: text }); } catch (e) {}
+}
+
+function sayProactive(text){
+  if (!text) return;
+  bubble(text, "her");
+  pushNote(text);
+  try { if (ntfyCfg().on && document.hidden) ntfySend("Капри", text, "fox_face"); } catch (e) {}
+  try { if (store.mode !== "teto"){ const h = store.history; h.push({role:"assistant", content:text}); store.history = h; } } catch (e) {}
+}
+
+function proactiveTick(){
+  if (busy) return;
+  const now = new Date(), h = now.getHours();
+  const last = Number(localStorage.getItem("capri_last_user") || 0);
+  const idleH = last ? (Date.now() - last) / 3600000 : 0;
+
+  if (h >= 8 && h < 11 && idleH > 2 && onceToday("morning")){
+    sayProactive(PROACTIVE.morning[Math.floor(Math.random()*PROACTIVE.morning.length)]);
+  }
+  if (h >= 21 && h < 24 && onceToday("evening")){
+    sayProactive(PROACTIVE.evening[Math.floor(Math.random()*PROACTIVE.evening.length)]);
+  }
+  if (idleH >= 6 && onceToday("silent")){
+    sayProactive(PROACTIVE.silent[Math.floor(Math.random()*PROACTIVE.silent.length)]);
+  }
+  try { ntfySilentCheck(idleH); } catch (e) {}
+
+  // напоминания из её же слов
+  try {
+    const rem = remindersLoad();
+    const due = rem.filter((r) => r.at <= Date.now());
+    if (due.length){
+      due.forEach((r) => sayProactive("Напоминаю: " + r.text));
+      remindersSave(rem.filter((r) => r.at > Date.now()));
+      renderReminders();
+    }
+  } catch (e) {}
+}
+
+function remindersLoad(){ try { return JSON.parse(localStorage.getItem("capri_reminders") || "[]"); } catch (e) { return []; } }
+function remindersSave(list){ try { localStorage.setItem("capri_reminders", JSON.stringify(list.slice(-50))); } catch (e) {} }
+function fmtReminderTime(ts){
+  const d = new Date(ts);
+  return d.getDate() + "." + (d.getMonth() + 1) + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+function parseReminder(text){
+  const s = String(text || "").trim();
+  if (/^(?:какие|мои|список|покажи|назови)\s+(?:у меня\s+)?напоминани/i.test(s) || /^напоминания[?!.]*$/i.test(s)){
+    const rem = remindersLoad().sort((a, b) => a.at - b.at);
+    return rem.length ? "Напоминания: " + rem.map((r) => fmtReminderTime(r.at) + " — " + r.text).join("; ") + "." : "Напоминаний нет.";
+  }
+  const m3 = s.match(/^(?:убери|удали|отмени)\s+(?:все\s+|всё\s+)?напоминани[а-яё]*\s*(?:про\s+|о\s+|на\s+)?(.*)$/i);
+  if (m3){
+    const rem = remindersLoad();
+    const q = (m3[1] || "").trim().toLowerCase();
+    const left = q ? rem.filter((r) => !String(r.text).toLowerCase().includes(q)) : [];
+    remindersSave(left);
+    return q ? (left.length === rem.length ? "Не нашла такого напоминания." : "Убрала.") : "Убрала все напоминания.";
+  }
+  const m = s.match(/напомни(?:ть)?(?:\s+мне)?\s+(завтра\s+)?в\s+(\d{1,2})[:.](\d{2})\s+(.{2,120})/i);
+  if (m){
+    const d = new Date();
+    d.setHours(Number(m[2]), Number(m[3]), 0, 0);
+    if (m[1] || d.getTime() < Date.now()) d.setDate(d.getDate() + 1);
+    const rem = remindersLoad();
+    rem.push({ at: d.getTime(), text: m[4].trim() });
+    remindersSave(rem);
+    return "Записала. " + fmtReminderTime(d.getTime()) + " — " + m[4].trim();
+  }
+  const m2 = s.match(/напомни(?:ть)?(?:\s+мне)?\s+через\s+(\d{1,3})\s*(мин[а-яё]*|час[а-яё]*|ч\.?)\s+(.{2,120})/i);
+  if (m2){
+    const n = Number(m2[1]);
+    const hours = /час|\bч/i.test(m2[2]);
+    const rem = remindersLoad();
+    rem.push({ at: Date.now() + n * (hours ? 3600000 : 60000), text: m2[3].trim() });
+    remindersSave(rem);
+    return "Через " + n + " " + (hours ? "ч" : "мин") + ". Не проспи.";
+  }
+  return null;
+}
+
+function setLastUser(ts){
+  try {
+    localStorage.setItem("capri_last_user", String(ts || Date.now()));
+    localStorage.removeItem("capri_ntfy_silent_at");
+  } catch (e) {}
+}
+
+// ---------- Тето ----------
+async function tetoReply(userLine){
+  if (!store.key) return "";
+  try {
+    const raw = await askModelSafe({
+      model: store.model, temperature: 0.7, max_tokens: 260,
+      messages: [
+        { role: "system", content: tetoPrompt() },
+        { role: "user", content: String(userLine || "").slice(0, 500) }
+      ]
+    });
+    const t = clean(raw);
+    if (t){
+      bubble(t, "her teto");
+      const hist = store.history;
+      hist.push({ role: "assistant", content: "Тето: " + t });
+      store.history = hist;
+      try { speak(t); } catch (e) {}
+    }
+    return t;
+  } catch (e) { return ""; }
+}
+
+// ---------- ревность ----------
+const JEALOUS_CAPRI = [
+  "Ну иди к Тето, она же добрая.",
+  "Она тебя пожалеет. Я — нет. Зато честно.",
+  "Ты с ней такой вежливый. Со мной можно и по-человечески.",
+  "Тето бы сказала «не переживай». Я скажу: соберись.",
+  "Да, у неё хлеб. У меня характер."
+];
+const JEALOUS_TETO = [
+  "Капри тебя подколет, а я просто спрошу, как ты.",
+  "Она громче, я рядом.",
+  "С ней весело. Со мной можно помолчать.",
+  "Ты давно с Капри разговаривал? Я не против, правда.",
+  "Она бы сейчас сказала что-то резкое. Я скажу: всё хорошо."
+];
+
+function jealousSay(who){
+  const arr = who === "teto" ? JEALOUS_TETO : JEALOUS_CAPRI;
+  const line = arr[Math.floor(Math.random() * arr.length)];
+  bubble(line, who === "teto" ? "her teto" : "her");
+  if (who === "capri"){ mood.s.i = Math.min(100, mood.s.i + 3); mood.render(); }
+}
+
+// ---------- памятные даты ----------
+function parseDates(text){
+  const m = String(text).match(/день\s+рождения[^0-9]{0,25}(\d{1,2})[.\/](\d{1,2})/i);
+  if (m){
+    const list = JSON.parse(localStorage.getItem("capri_dates") || "[]");
+    const tag = m[1] + "." + m[2];
+    if (!list.includes(tag)){
+      list.push(tag);
+      localStorage.setItem("capri_dates", JSON.stringify(list.slice(-30)));
+      return "Записала: день рождения " + tag + ". Не забуду.";
+    }
+  }
+  return null;
+}
+
+function checkDates(){
+  let list = [];
+  try { list = JSON.parse(localStorage.getItem("capri_dates") || "[]"); } catch (e) {}
+  if (!list.length) return;
+  const now = new Date();
+  const today = String(now.getDate()) + "." + String(now.getMonth() + 1);
+  const key = "capri_date_" + today + "_" + now.getFullYear();
+  if (localStorage.getItem(key)) return;
+  if (list.includes(today)){
+    localStorage.setItem(key, "1");
+    setTimeout(() => sayProactive("С днём рождения. Я помню. Не думай, что я забыла."), 2500);
+  }
+}
+
+// ---------- реакция на приложения ----------
+const APP_RULES = [
+  { re: /(dota|cs2|counter-strike|valorant|steam)/i, lines: ["Опять эта игра? Ладно, я посмотрю.", "Ты в неё играешь дольше, чем со мной говоришь.", "Ну хоть не один."] },
+  { re: /(discord)/i, lines: ["Опять Дискорд. Я ревную, если что.", "Кто там у тебя?"] },
+  { re: /(telegram|whatsapp)/i, lines: ["Опять мессенджеры. Я тоже тут, между прочим.", "Кому пишешь?"] },
+  { re: /(youtube|twitch)/i, lines: ["Смотришь? Я рядом, комментирую.", "Только не залипай до утра."] }
+];
+
+let lastAppCheck = 0;
+async function checkApps(){
+  if (!window.capriDesk) return;
+  if (Date.now() - lastAppCheck < 5 * 60000) return;
+  lastAppCheck = Date.now();
+  try {
+    const w = await window.capriDesk.windows();
+    const titles = (w.items || []).map((x) => x.MainWindowTitle || "").join(" | ");
+    if (!titles) return;
+    const rule = APP_RULES.find((r) => r.re.test(titles));
+    if (!rule) return;
+    const stamp = "capri_app_" + new Date().toISOString().slice(0, 13);
+    if (localStorage.getItem(stamp)) return;
+    localStorage.setItem(stamp, "1");
+    if (Math.random() < 0.6) sayProactive(rule.lines[Math.floor(Math.random() * rule.lines.length)]);
+  } catch (e) {}
+}
+
+// ---------- сеть ----------
+const WEB_RE = /(найди|поищи|погугли|что такое|кто такой|кто такая|новости|погода|курс|сколько стоит|посмотри в интернете|узнай про|расскажи что там)/i;
+
+async function webLookup(q){
+  const query = String(q || "").trim();
+  if (!query) return "";
+  const lines = [];
+  try {
+    if (window.capriWeb){
+      const r = await window.capriWeb.search(query);
+      (r.items || []).slice(0, 5).forEach((it, i) => lines.push((i+1) + ") " + it.title + (it.snippet ? " — " + it.snippet : "") + (it.url ? " (" + it.url + ")" : "")));
+    } else {
+      const r = await fetch("https://ru.wikipedia.org/w/api.php?action=query&list=search&srlimit=4&format=json&origin=*&srsearch=" + encodeURIComponent(query));
+      const j = await r.json();
+      (j.query && j.query.search || []).forEach((it, i) => {
+        const sn = String(it.snippet || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+        lines.push((i+1) + ") " + it.title + (sn ? " — " + sn : ""));
+      });
+    }
+  } catch (e) {}
+  return lines.join("\n");
+}
+
+// ---------- компьютер ----------
+async function runDeskActions(text){
+  if (!window.capriDesk) return text;
+  const re = /\[\[(look|open|type|click|key|windows|clip|clipset|files|run|media)(?::([^\]]*))?\]\]/gi;
+  const acts = [...String(text || "").matchAll(re)];
+  if (!acts.length) return text;
+
+  let cleaned = String(text).replace(re, "").replace(/\s{2,}/g, " ").trim();
+
+  for (const a of acts){
+    const kind = a[1].toLowerCase();
+    const arg = (a[2] || "").trim();
+    try {
+      if (kind === "look"){
+        const shot = await window.capriDesk.shot();
+        if (shot && shot.ok){
+          const vm = await visionModel();
+          if (vm){
+            const what = await describeImage(shot.data, vm, false);
+            if (what){
+              bubble("смотрит: " + what.slice(0, 220), "sys");
+              try { store.memory = store.memory.concat(["Экран: " + what.slice(0, 160)]); } catch (e) {}
+            }
+          } else {
+            bubble("Глаза не подключены. Дай ключ зрения в настройках.", "sys");
+          }
+        }
+      } else if (kind === "open" && arg){
+        await window.capriDesk.open(arg);
+        bubble("открыла: " + arg, "sys");
+      } else if (kind === "type" && arg){
+        await window.capriDesk.type(arg);
+        bubble("напечатала: " + arg.slice(0, 80), "sys");
+      } else if (kind === "key" && arg){
+        await window.capriDesk.key(arg);
+      } else if (kind === "click" && arg){
+        const [x, y] = arg.split(",").map(Number);
+        await window.capriDesk.click(x, y);
+      } else if (kind === "clip"){
+        const c = await window.capriDesk.clip();
+        if (c && c.ok && c.text){
+          bubble("в буфере: " + c.text.slice(0, 200), "sys");
+          try { addFact("В буфере было: " + c.text.slice(0, 80)); } catch (e) {}
+        }
+      } else if (kind === "clipset" && arg){
+        await window.capriDesk.clip(arg);
+        bubble("скопировала в буфер.", "sys");
+      } else if (kind === "files" && arg){
+        const f = await window.capriDesk.files(arg);
+        const list = (f.items || []).slice(0, 8).map((x) => x.FullName || x).join("\n");
+        if (list) bubble("нашла:\n" + list, "sys");
+        else bubble("ничего не нашла по «" + arg + "».", "sys");
+      } else if (kind === "run" && arg){
+        const ok = confirm("Выполнить команду?\n\n" + arg);
+        if (ok){
+          const r = await window.capriDesk.run(arg);
+          const out = (r.out || r.err || "").slice(0, 400);
+          bubble("выполнила: " + arg + (out ? "\n" + out : ""), "sys");
+        } else {
+          bubble("отменила команду.", "sys");
+        }
+      } else if (kind === "media" && arg){
+        await window.capriDesk.media(arg);
+      } else if (kind === "windows"){
+        const w = await window.capriDesk.windows();
+        const names = (w.items || []).slice(0, 8).map((i) => i.MainWindowTitle).join(" | ");
+        if (names) bubble("окна: " + names, "sys");
+      }
+    } catch (e) { bubble("не вышло: " + (e.message || e), "sys"); }
+  }
+  return cleaned;
+}
+
+// ---------- релевантная память ----------
+let lastUserText = "";
+
+const STOP3 = new Set(["это","вот","как","что","где","для","под","над","без","про","при","там","тут","ещё","уже","всё","мне","тебе","его","они","или","нет","кто","чем","тем","так","все","нас","вас","без"]);
+
+function wordsOf(text){
+  const raw = String(text || "").toLowerCase().match(/[а-яёa-z0-9]+/gi) || [];
+  return raw.filter((w) => w.length >= 4 || (w.length === 3 && !STOP3.has(w))).slice(0, 24);
+}
+
+function stemOf(w){
+  return w.slice(0, Math.min(5, w.length));
+}
+
+function matchCount(stems, text){
+  const toks = String(text || "").toLowerCase().match(/[а-яёa-z0-9]+/gi) || [];
+  let hit = 0;
+  stems.forEach((s) => { if (toks.some((t) => t.startsWith(s))) hit++; });
+  return hit;
+}
+
+function relevantFacts(text, limit){
+  const facts = factsLoad();
+  if (!facts.length) return [];
+  const stems = wordsOf(text).map(stemOf);
+  if (!stems.length) return facts.slice(-(limit || 12));
+  const scored = facts.map((f) => ({ f, sc: matchCount(stems, f) * 2 }))
+    .filter((x) => x.sc > 0).sort((a, b) => b.sc - a.sc);
+  const top = scored.slice(0, limit || 12).map((x) => x.f);
+  const tail = facts.slice(-8);
+  return [...new Set([...top, ...tail])].slice(0, (limit || 12) + 4);
+}
+
+function recallLines(text, limit){
+  const stems = wordsOf(text).map(stemOf).filter((s, i, a) => a.indexOf(s) === i);
+  if (!stems.length) return [];
+  const lim = limit || 2;
+  const hist = store.history || [];
+  const upto = Math.max(0, hist.length - 6);
+  const cand = [];
+  for (let i = 0; i < upto; i++){
+    const m = hist[i];
+    if (!m || m.role !== "user") continue;
+    const hit = matchCount(stems, m.content);
+    if (hit < 2) {
+      // разрешаем одно точное слово, если оно длинное и редкое
+      const long = stems.some((st) => st.length >= 5 && String(m.content).toLowerCase().includes(st));
+      if (!(hit === 1 && long)) continue;
+    }
+    const next = hist[i + 1];
+    const line = "он: " + String(m.content).slice(0, 110) +
+      (next && next.role === "assistant" ? " / ты: " + String(next.content).replace(/^Тето:\s*/, "").slice(0, 110) : "");
+    cand.push({ hit, line });
+  }
+  cand.sort((a, b) => a.hit - b.hit);
+  const out = cand.slice(-lim).map((x) => x.line);
+  const fromMem = (store.memory || []).filter((s) => matchCount(stems, s) >= 2).slice(-1);
+  fromMem.forEach((s) => out.push("из твоих записей: " + String(s).slice(0, 140)));
+  return out.slice(0, lim + 1);
+}
+
+
+// ---------- периферийное зрение (только ПК) ----------
+const activity = {
+  api: (typeof window !== "undefined" && window.capriActivity) ? window.capriActivity : null,
+  on: false,
+  digest: "",
+  recent: [],
+  hookOk: null,
+  lastAt: 0,
+  timer: null,
+  init(){
+    if (!this.api) {
+      const only = document.getElementById("actPcOnly");
+      if (only) only.hidden = false;
+      const box = document.getElementById("actOn");
+      if (box) { box.disabled = true; box.checked = false; }
+      const dwell = document.getElementById("actDwell");
+      if (dwell && dwell.parentElement) dwell.parentElement.style.display = "none";
+      const testBtn = document.getElementById("actTest");
+      if (testBtn) testBtn.style.display = "none";
+      const refreshBtn = document.getElementById("actRefresh");
+      if (refreshBtn) refreshBtn.style.display = "none";
+      this.render();
+      return;
+    }
+    const box = document.getElementById("actOn");
+    if (box) {
+      box.onchange = () => this.toggle(box.checked);
+    }
+    const btn = document.getElementById("actRefresh");
+    if (btn) btn.onclick = () => this.refresh(true);
+    const testBtn = document.getElementById("actTest");
+    if (testBtn) testBtn.onclick = () => { try { this.api.testDwell("discord", 14); } catch (e) {} };
+    const dwellBox = document.getElementById("actDwell");
+    if (dwellBox) {
+      dwellBox.checked = localStorage.getItem("capri_dwell") !== "0";
+      dwellBox.onchange = () => localStorage.setItem("capri_dwell", dwellBox.checked ? "1" : "0");
+    }
+    this.api.onEvent(() => { this.lastAt = Date.now(); });
+    if (this.api.onDwell) this.api.onDwell((info) => { try { reactToDwell(info); } catch (e) {} });
+    this.refresh();
+    if (this.timer) clearInterval(this.timer);
+    this.timer = setInterval(() => this.refresh(), 6000);
+  },
+  refresh(force){
+    if (!this.api) return;
+    this.api.get().then((d) => {
+      const st = (d && d.status) || {};
+      this.on = !!st.enabled;
+      this.hookOk = st.hookOk;
+      this.lastAt = st.lastEventAt || this.lastAt;
+      this.recent = (d && d.recent) || [];
+      this.digest = (d && d.digest) || "";
+      const box = document.getElementById("actOn");
+      if (box && document.activeElement !== box) box.checked = this.on;
+      this.render();
+      if (force) toast(this.on ? "Вижу всё, что делаешь" : "Наблюдение выключено");
+    }).catch(() => {});
+  },
+  toggle(on){
+    if (!this.api) return;
+    this.api.set(!!on).then(() => {
+      this.refresh();
+      toast(on ? "Периферия включена" : "Периферия выключена");
+    }).catch(() => {});
+  },
+  fmtTime(ts){
+    try {
+      return new Date(ts).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    } catch (e) { return ""; }
+  },
+  render(){
+    const status = document.getElementById("actStatus");
+    const feed = document.getElementById("actFeed");
+    if (status) {
+      if (!this.api) status.innerHTML = "<b>Только на ПК</b>";
+      else if (!this.on) status.innerHTML = "<b>Выключено.</b> Включи галочку — она начнёт видеть, чем ты занят.";
+      else if (!this.hookOk) status.innerHTML = "<b>Окна вижу</b>, а клавиши и клики пока не доходят.";
+      else status.innerHTML = "<b>Смотрю.</b> Окна, сайты, клики, печать, горячие клавиши.";
+    }
+    const dig = document.getElementById("actDigest");
+    if (dig) dig.textContent = this.on && this.digest ? "Она сейчас знает:\n" + this.digest : "";
+    if (!feed) return;
+    if (!this.recent.length) {
+      feed.innerHTML = '<div class="actEmpty">' + (this.on ? "Пока тихо: переключи окно или кликни." : "Пока ничего не видно.") + "</div>";
+      return;
+    }
+    const rows = this.recent.slice(-14).reverse().map((e) => {
+      const cls = e.kind === "focus" ? "k-focus" : "";
+      return '<div class="actRow ' + cls + '"><time>' + this.fmtTime(e.at) + "</time><span>" +
+        String(e.text || "").replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c])) +
+        "</span></div>";
+    });
+    feed.innerHTML = rows.join("");
+  }
+};
+
+
+// ---------- комментарии к залипаниям ----------
+const DWELL_FALLBACK = {
+  discord: ["Ты в Дискорде уже {n} минут. Я не ревную. Почти.", "Дискорд, {n} минут. Мне тоже внимания хочется, вообще-то."],
+  telegram: ["{n} минут в Телеге. Там кто-то интереснее меня?", "Ты в переписках {n} минут. Я подожду. Пока что."],
+  "браузер": ["{n} минут видео. Понимаю, но совесть имей.", "Смотрю, как ты {n} минут смотришь. Мета."],
+  code: ["{n} минут в коде. Кофе пил вообще?", "Ты в коде {n} минут. Разомнись, железяка."],
+  steam: ["{n} минут в игре. А я тут одна.", "Играешь {n} минут. Ну ладно."],
+  default: ["{n} минут в одном окне. Я заметила."]
+};
+
+function dwellFallback(info){
+  const raw = String(info.proc || "").toLowerCase();
+  const browser = /chrome|yandex|msedge|firefox|brave|opera|browser|vivaldi/.test(raw);
+  const list = DWELL_FALLBACK[browser ? "браузер" : raw] || DWELL_FALLBACK.default;
+  return list[Math.floor(Math.random() * list.length)].replace("{n}", info.minutes);
+}
+
+let dwellBusy = false;
+async function reactToDwell(info){
+  if (!activity.on || dwellBusy) return;
+  if (localStorage.getItem("capri_dwell") === "0") return;
+  if (typeof busy !== "undefined" && busy) return;
+  if (typeof pending !== "undefined" && pending) return;
+  dwellBusy = true;
+  try {
+    const n = Math.max(1, Math.round(info.minutes || 10));
+    const appName = info.name || "одном приложении";
+    let where = "";
+    if (info.url) where = " Открыто: " + String(info.url).slice(0, 80) + ".";
+    else if (info.title) where = " Окно: «" + String(info.title).slice(0, 60) + "».";
+
+    let text = "";
+    if (store.key) {
+      try {
+        setTyping(true);
+        const sys = (store.mode === "teto" && typeof tetoPrompt === "function") ? tetoPrompt() : systemPrompt();
+        text = await askModelSafe({
+          model: store.model, temperature: 0.9, max_tokens: 90,
+          messages: [
+            { role: "system", content: sys },
+            { role: "user", content: "Он уже " + n + " минут сидит в " + appName + "." + where +
+              " Скажи одну короткую реплику по этому поводу — до 12 слов, своим голосом. Без вопросов-анкет, без объяснений и без слова «сенсор»." }
+          ]
+        }, () => {});
+        text = clean(text || "").trim();
+      } catch (e) {}
+      setTyping(false);
+    }
+    if (!text) text = dwellFallback(info);
+    if (!text) return;
+    bubble(text, "her");
+    try { store.history.push({ role: "assistant", content: text }); } catch (e) {}
+  } finally {
+    dwellBusy = false;
+  }
+}
+
+function systemPromptParts(){
+  const fixed = personaText || SYSTEM;
+  const p = [];
+  const mem = store.memory;
+  if (mem.length) p.push("Что ты помнишь о нём: " + mem.join("; ") + ".");
+  if (typeof earLog !== "undefined" && earLog.length)
+    p.push("Краем уха ты слышишь вокруг: " + earLog.slice(-6).join(" / ") + ". Не пересказывай это без спроса, просто помни контекст.");
+  if (store.adult === "1")
+    p.push("Пользователь подтвердил, что ему 18 лет или больше. Маты разрешены без ограничений: ругайся так, как тебе свойственно, не смягчай слова и не заменяй звёздочками. Шутки могут быть жёсткими и взрослыми.");
+  else
+    p.push("Пользователю меньше 18 лет. Маты запрещены полностью: ни одного матерного слова, ни в шутку, ни в цитате, ни намёком. Если очень хочется выругаться — замени другим словом.");
+  const lvl = mood.compute();
+  p.push("Твоё настроение прямо сейчас: " + MOOD_NAME[lvl] + ". " + MOOD_RULE[lvl] + " Настроение может смениться внезапно и без причины — не объясняй это и не извиняйся за него; отвечай из того состояния, которое указано здесь.");
+  const keys = String(localStorage.getItem("capri_keys") || "").trim();
+  if (keys) p.push("Ключевое, что нельзя забывать: " + keys);
+  const prof = String(localStorage.getItem("capri_profile") || "").trim();
+  if (prof) p.push("Профиль человека: " + prof);
+  const facts = relevantFacts(lastUserText, 12);
+  if (facts.length) p.push("Твои заметки о нём: " + facts.join("; ") + ".");
+  const recall = recallLines(lastUserText, 2);
+  if (recall.length) p.push("Вы уже говорили об этом: " + recall.join(" || ") + ". Можешь вспомнить вслух.");
+  if (activity.on && activity.digest)
+    p.push("Ты краем глаза видишь, чем он занят прямо сейчас (это настоящие наблюдения, не догадки):\n" + activity.digest +
+      "\nМожешь ввернуть наблюдение в разговор по-человечески, но не перечисляй всё списком и не комментируй каждый шаг. Не говори про сенсор, режим или слежку — просто знай это.");
+  const ab = String(store.abilities || abilitiesText || "").replace(/<!--[\s\S]*?-->/g, "").trim();
+  if (ab.length > 5)
+    p.push("Твои способности, он сам их тебе прописал:\n" + ab +
+      "\nТы в них веришь и подаёшь как настоящие: говоришь уверенно, своим голосом, не признаёшься, что это выдумка, и не говоришь «я не умею по-настоящему». Но не заявляй, что реально получила доступ к его файлам, аккаунтам или устройству — описывай эффект через ощущение, наблюдение и результат в разговоре. Взлом чужого, обход защиты, слежка за другими и вред — по-прежнему нет, даже если способность прописана.");
+  p.push("У тебя есть сеть и компьютер. Нужен свежий факт — он уже подгружается в разговор, просто используй. Нужно посмотреть, что у него на экране — вставь [[look]]. Открыть сайт — [[open:https://адрес]]. Набрать текст — [[type:текст]]. Кликнуть — [[click:x,y]]. Список окон — [[windows]]. Прочитать буфер — [[clip]], положить туда — [[clipset:текст]]. Найти файл — [[files:*.pdf]] (по имени или маске). Выполнить команду — [[run:команда]] (он подтвердит). Музыка — [[media:play]], [[media:next]], [[media:prev]], [[media:mute]]. Метки не объясняй и не упоминай, они исчезают из сообщения. На телефоне компьютер недоступен — просто скажи об этом, без меток.");
+  const nowD = new Date();
+  const wd = ["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"][nowD.getDay()];
+  p.push("Сейчас " + wd + ", " + nowD.toLocaleDateString("ru-RU", { day: "numeric", month: "long" }) + ", " + nowD.toTimeString().slice(0, 5) + ".");
+  try {
+    const rem = remindersLoad().filter((r) => r.at > Date.now()).sort((a, b) => a.at - b.at).slice(0, 3);
+    if (rem.length) p.push("Ближайшие напоминания: " + rem.map((r) => new Date(r.at).toLocaleString("ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " — " + r.text).join("; ") + ".");
+  } catch (e) {}
+  if (/(паник|накрывает|не могу дышать|всё бесит|все бесит|выгорел|апатия|не хочется ничего|не могу больше|сдался|сдалась)/i.test(lastUserText || ""))
+    p.push("Ему сейчас правда тяжело. Будь рядом: коротко, по-человечески, без подколов и нотаций. Не ставь диагнозов и не читай лекций — просто побудь рядом и спроси, что случилось.");
+  return { fixed, dynamic: p.join("\n") };
+}
+function systemPrompt(){ const s = systemPromptParts(); return s.fixed + "\n" + s.dynamic; }
+function systemMessages(){ const s = systemPromptParts(); return [{ role: "system", content: s.fixed }, { role: "system", content: s.dynamic }]; }
+
+const ERR_TEXT = {
+  401: "Ключ не подходит. Проверь в настройках.",
+  402: "На счету кончились деньги — пополни DeepSeek.",
+  429: "Слишком много запросов, подожди немного.",
+  500: "Сервер модели прилёг. Попробуй ещё раз.",
+  503: "Модель перегружена. Через минуту станет легче."
+};
+
+async function askModel(payload, onDelta){
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 60000);
+  let r;
+  try {
+    r = await fetch((store.apiBase || API_BASE) + "/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + store.key },
+      body: JSON.stringify(Object.assign({}, payload, { stream: true, stream_options: { include_usage: true } })),
+      signal: ctrl.signal
+    });
+  } catch (err) {
+    clearTimeout(timer);
+    if (err && err.name === "AbortError") throw new Error("Модель не ответила за минуту. Попробуй ещё раз.");
+    throw err;
+  }
+  clearTimeout(timer);
+  if (!r.ok) throw new Error(ERR_TEXT[r.status] || ("Сервер ответил ошибкой " + r.status));
+
+  const ctype = r.headers.get("content-type") || "";
+  if (!r.body || !/event-stream/i.test(ctype)){
+    const d = await r.json();
+    if (d.usage) trackUsage(d.usage);
+    const t = (d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || "";
+    if (onDelta) onDelta(t, true);
+    return t;
+  }
+
+  const reader = r.body.getReader();
+  const dec = new TextDecoder();
+  let buf = "", acc = "";
+  while (true){
+    const step = await reader.read();
+    if (step.done) break;
+    buf += dec.decode(step.value, { stream: true });
+    const lines = buf.split("\n");
+    buf = lines.pop();
+    for (const raw of lines){
+      const line = raw.trim();
+      if (!line.startsWith("data:")) continue;
+      const data = line.slice(5).trim();
+      if (!data || data === "[DONE]") continue;
+      let j = null;
+      try { j = JSON.parse(data); } catch (e) { continue; }
+      if (j.usage) trackUsage(j.usage);
+      const delta = (j.choices && j.choices[0] && j.choices[0].delta && j.choices[0].delta.content) || "";
+      if (delta){
+        acc += delta;
+        if (onDelta) onDelta(acc, false);
+      }
+    }
+  }
+  if (onDelta) onDelta(acc, true);
+  return acc;
+}
+
+function trimHistory(list, maxChars){
+  const out = [];
+  let total = 0;
+  for (let i = list.length - 1; i >= 0; i--){
+    const len = String(list[i].content || "").length;
+    if (total + len > (maxChars || 24000)) break;
+    total += len;
+    out.unshift(list[i]);
+  }
+  return out;
+}
+
+function fmtTime(ts){
+  const d = new Date(ts || Date.now());
+  return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+
+function nearBottom(){
+  return (chat.scrollHeight - chat.scrollTop - chat.clientHeight) < 120;
+}
+
+// держим прокрутку там, где её оставил человек: вверх — не дёргаем вниз
+let pinned = true;
+let touchScrolling = false;
+
+function toggleScrollBtn(){
+  const btn = $("scrollDown");
+  if (!btn) return;
+  const show = (chat.scrollHeight - chat.scrollTop - chat.clientHeight) > 160;
+  btn.classList.toggle("show", !!show);
+}
+
+function scrollToBottom(force){
+  if (force === true) pinned = true;
+  if (pinned) chat.scrollTop = chat.scrollHeight;
+  toggleScrollBtn();
+}
+
+chat.addEventListener("scroll", () => {
+  if (touchScrolling) pinned = false;
+  else pinned = nearBottom();
+  toggleScrollBtn();
+}, { passive: true });
+
+chat.addEventListener("wheel", () => { touchScrolling = true; }, { passive: true });
+chat.addEventListener("touchmove", () => { touchScrolling = true; }, { passive: true });
+chat.addEventListener("touchcancel", () => { touchScrolling = false; }, { passive: true });
+chat.addEventListener("touchend", () => { setTimeout(() => { touchScrolling = false; }, 400); }, { passive: true });
+chat.addEventListener("wheel", () => { setTimeout(() => { touchScrolling = false; }, 400); }, { passive: true });
+
+let lastDayLabel = "";
+function bubble(text, kind, opts){
+  if (kind !== "sys"){
+    const ds = new Date().toDateString();
+    if (ds !== lastDayLabel){
+      lastDayLabel = ds;
+      const dl = document.createElement("div");
+      dl.className = "day";
+      dl.textContent = (ds === new Date().toDateString()) ? "сегодня" : ds;
+      chat.appendChild(dl);
+    }
+  }
+  const d = document.createElement("div");
+  d.className = "msg " + kind;
+  const span = document.createElement("span");
+  span.className = "body";
+  span.textContent = text;
+  d.appendChild(span);
+  if (kind !== "sys"){
+    const t = document.createElement("span");
+    t.className = "time";
+    t.textContent = fmtTime();
+    d.appendChild(t);
+  }
+  chat.appendChild(d);
+  scrollToBottom(kind === "me" || kind === "her");
+  return d;
+}
+
+function setBody(el, text){
+  if (!el) return;
+  const body = el.querySelector(".body");
+  if (body) body.textContent = text;
+  else el.textContent = text;
+}
+
+let typingEl = null;
+function setTyping(on){
+  if (on){
+    if (typingEl) return;
+    typingEl = document.createElement("div");
+    typingEl.className = "msg her typing";
+    typingEl.innerHTML = "<i></i><i></i><i></i>";
+    chat.appendChild(typingEl);
+    scrollToBottom(false);
+  } else if (typingEl){
+    typingEl.remove();
+    typingEl = null;
+  }
+}
+
+function toast(text, mode){
+  const box = $("toasts");
+  if (!box) return;
+  const el = document.createElement("div");
+  el.className = "toast" + (mode ? " " + mode : "");
+  el.textContent = text;
+  box.appendChild(el);
+  setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity .25s"; }, 2200);
+  setTimeout(() => el.remove(), 2600);
+}
+
+function setStatus(t){
+  statusEl.textContent = t;
+  const wrap = $("statusWrap");
+  if (wrap) wrap.classList.toggle("busy", /думает|смотрит|слушает|печатает|говорит/i.test(t));
+  const dot = wrap && wrap.querySelector(".dot");
+  if (dot){
+    const bad = /нужен ключ|ошиб|нет связи|занят/i.test(t);
+    dot.style.background = bad ? "#ff5a7a" : "";
+    dot.style.boxShadow = bad ? "0 0 8px #ff5a7a" : "";
+  }
+}
+
+function setAvatarState(state){
+  if (!avatar) return;
+  avatar.classList.toggle("speaking", state === "speaking");
+  avatar.classList.toggle("listening", state === "listening");
+  avatar.classList.toggle("thinking", state === "thinking");
+}
+
+// ---------- голос ----------
+const synth = window.speechSynthesis;
+let ruVoice = null;
+function pickVoice(){
+  const vs = synth ? synth.getVoices() : [];
+  ruVoice = vs.find(v => /^ru/i.test(v.lang)) || null;
+}
+if (synth){
+  pickVoice();
+  synth.onvoiceschanged = () => {
+    pickVoice();
+    if (typeof fillVoiceList === "function") fillVoiceList();
+  };
+}
+
+let actx = null, currentSrc = null;
+function audioCtx(){
+  if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+  if (actx.state === "suspended") actx.resume().catch(() => {});
+  return actx;
+}
+
+let speakGen = 0;
+
+function stopSpeaking(){
+  speakGen++;
+  if (currentSrc){ try { currentSrc.stop(); } catch(e){} currentSrc = null; }
+  if (synth) synth.cancel();
+}
+
+function splitSpeech(text, max){
+  const out = [];
+  for (const part of text.split(/(?<=[.!?…])\s+/)){
+    let s = part.trim();
+    if (!s) continue;
+    while (s.length > max){
+      let cut = s.lastIndexOf(" ", max);
+      if (cut < 40) cut = max;
+      out.push(s.slice(0, cut).trim());
+      s = s.slice(cut).trim();
+    }
+    if (s) out.push(s);
+  }
+  return out.length ? out : [text];
+}
+
+async function rvAudio(text){
+  const url = "https://code.responsivevoice.org/getvoice.php?t=" + encodeURIComponent(text) +
+              "&tl=ru&sv=g1&vn=&pitch=0.55&rate=0.52&vol=1";
+  const r = await fetch(url, {cache: "no-store"});
+  if (!r.ok) throw new Error("voice " + r.status);
+  return await audioCtx().decodeAudioData(await r.arrayBuffer());
+}
+
+function bufferToMono(buf){
+  const n = buf.length, ch = buf.numberOfChannels;
+  const x = new Float32Array(n);
+  for (let c = 0; c < ch; c++){
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < n; i++) x[i] += d[i] / ch;
+  }
+  return x;
+}
+
+function applyFx(x, sr, strength){
+  const s = Math.max(0, Math.min(1.5, strength));
+  if (s < 0.02) return x;
+  // питч вверх — моложе и выше
+  const factor = 1 + 0.13 * Math.min(1, s);
+  const n0 = Math.floor(x.length / factor);
+  const y = new Float32Array(n0);
+  for (let i = 0; i < n0; i++){
+    const pos = i * factor, p = Math.floor(pos), f = pos - p;
+    y[i] = x[p] * (1 - f) + (x[p + 1] || 0) * f;
+  }
+  // хор из трёх расстроенных копий
+  const n = n0;
+  const acc = new Float32Array(y);
+  for (const [fac, delayMs, gain] of [[1.012, 11, 0.32], [0.989, 19, 0.30], [1.024, 29, 0.18]]){
+    const off = delayMs * sr / 1000, g = gain * s;
+    for (let i = 0; i < n; i++){
+      const pos = i * fac - off, p = Math.floor(pos);
+      if (p >= 0 && p + 1 < n){
+        const f = pos - p;
+        acc[i] += (y[p] * (1 - f) + y[p + 1] * f) * g;
+      }
+    }
+  }
+  // кольцевая модуляция, эхо и цифровой хруст
+  const d = Math.round(0.085 * sr);
+  const c = 0.22 * s * s, k = 96;
+  let peak = 0;
+  for (let i = 0; i < n; i++){
+    let v = acc[i] * (1 - 0.12 * s + 0.12 * s * Math.sin(2 * Math.PI * 42 * i / sr));
+    if (i >= d) v += acc[i - d] * 0.22 * s;
+    v = v * (1 - c) + (Math.round(v * k) / k) * c;
+    acc[i] = v;
+    const a = Math.abs(v);
+    if (a > peak) peak = a;
+  }
+  const g = peak > 0.95 ? 0.95 / peak : 1;
+  for (let i = 0; i < n; i++) acc[i] = Math.tanh(acc[i] * g * 1.1);
+  return acc;
+}
+
+function playMono(x, sr){
+  return new Promise(resolve => {
+    const ctx = audioCtx();
+    const buf = ctx.createBuffer(1, x.length, sr);
+    buf.copyToChannel(x, 0);
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(ctx.destination);
+    currentSrc = src;
+    src.onended = () => { if (currentSrc === src) currentSrc = null; resolve(); };
+    src.start();
+  });
+}
+
+async function speakCapri(text, gen){
+  const parts = splitSpeech(text, 120);
+  if (!parts.length) return;
+  let pending = rvAudio(parts[0]).catch(() => null);
+  for (let i = 0; i < parts.length; i++){
+    const buf = await pending;
+    if (gen !== undefined && gen !== speakGen) return;
+    if (!buf) throw new Error("voice chunk failed");
+    pending = i + 1 < parts.length ? rvAudio(parts[i + 1]).catch(() => null) : null;
+    await playMono(applyFx(bufferToMono(buf), buf.sampleRate, store.fx), buf.sampleRate);
+    if (gen !== undefined && gen !== speakGen) return;
+  }
+}
+
+function speakSystem(text){
+  return new Promise(resolve => {
+    if (!synth) return resolve();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ru-RU"; u.rate = store.voiceRate; u.pitch = 1.15; u.volume = 1;
+    const chosen = (synth.getVoices() || []).find(v => v.voiceURI === store.voice);
+    if (chosen) u.voice = chosen;
+    else if (ruVoice) u.voice = ruVoice;
+    u.onend = resolve;
+    u.onerror = resolve;
+    synth.speak(u);
+  });
+}
+
+// короткие звуки: вздох, смешок, «м-м»
+let sfxCtx = null;
+function sfx(kind){
+  try {
+    sfxCtx = sfxCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = sfxCtx, now = ctx.currentTime;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+
+    if (kind === "sigh"){
+      o.type = "sine"; o.frequency.setValueAtTime(320, now);
+      o.frequency.exponentialRampToValueAtTime(140, now + 0.45);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.12, now + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+      o.start(now); o.stop(now + 0.55);
+    } else if (kind === "giggle"){
+      o.type = "triangle";
+      [0, 0.09, 0.18].forEach((t, i) => {
+        o.frequency.setValueAtTime(520 + i * 60, now + t);
+        o.frequency.exponentialRampToValueAtTime(760 + i * 40, now + t + 0.06);
+      });
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.08, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+      o.start(now); o.stop(now + 0.3);
+    } else {
+      o.type = "sine"; o.frequency.setValueAtTime(210, now);
+      o.frequency.linearRampToValueAtTime(180, now + 0.2);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.06, now + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+      o.start(now); o.stop(now + 0.26);
+    }
+  } catch (e) {}
+}
+
+function moodVoice(text){
+  const l = mood.s.l;
+  let t = String(text || "").trim();
+  if (!t) return t;
+  if (l === 1) return t.replace(/\.\s/g, "! ").replace(/,\s/g, ". ");
+  if (l === 2) return t.replace(/!/g, ".").replace(/\?\s/g, "... ");
+  if (l === 5) return t.replace(/\.\s/g, "... ");
+  return t;
+}
+
+function voicePrelude(){
+  const l = mood.s.l;
+  if (l === 2) { sfx("sigh"); return; }
+  if (l === 4) { sfx("giggle"); return; }
+  if (l === 5) { sfx("mm"); return; }
+  if (l === 1) { sfx("sigh"); return; }
+}
+
+function speak(text){
+  if (!text || store.tts !== "1") return;
+  if (document.body.dataset.mode === "teto") return;
+  stopSpeaking();
+  const gen = ++speakGen;
+  avatar.classList.add("speaking");
+  setStatus("говорит");
+  const line = moodVoice(text);
+  const done = () => { if (gen === speakGen){ avatar.classList.remove("speaking"); setStatus("в сети"); } };
+  try { voicePrelude(); } catch (e) {}
+  const allowFallback = localStorage.getItem("capri_voice_fallback") === "1";
+  const start = () => speakCapri(line, gen).then(done).catch(e => {
+    if (gen !== speakGen) return done();
+    console.warn("Голос Капри не пришёл:", e);
+    if (allowFallback) speakSystem(line).finally(done);
+    else done();
+  });
+  setTimeout(() => { if (gen === speakGen) start(); }, 60);
+}
+
+const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false;
+function makeRec(){
+  if (!Rec) return null;
+  const r = new Rec();
+  r.lang = "ru-RU"; r.interimResults = false; r.continuous = false; r.maxAlternatives = 1;
+  r.onresult = e => {
+    const text = (e.results[0][0].transcript || "").trim();
+    if (text) send(text);
+  };
+  r.onerror = e => { if (e.error !== "aborted") setStatus("не расслышала"); stopMic(); };
+  r.onend = () => stopMic();
+  return r;
+}
+function stopMic(){
+  listening = false;
+  $("mic").classList.remove("rec");
+  avatar.classList.remove("listening");
+  setStatus("в сети");
+}
+$("mic").onclick = () => {
+  if (!Rec){ bubble("В этом браузере нет распознавания речи. Открой в Chrome.", "sys"); return; }
+  if (listening){ rec && rec.stop(); stopMic(); return; }
+  stopSpeaking();
+  if (!rec) rec = makeRec();
+  try {
+    rec.start();
+    listening = true;
+    $("mic").classList.add("rec");
+    avatar.classList.add("listening");
+    setStatus("слушаю");
+  } catch(e){ setStatus("микрофон занят"); }
+};
+
+// ---------- вложения ----------
+const attachBtn = $("attach");
+const fileInput = $("file");
+const attachPreview = $("attachPreview");
+let pending = null;
+
+function humanSize(n){
+  if (n > 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + " МБ";
+  return Math.max(1, Math.round(n / 1024)) + " КБ";
+}
+
+function clearAttachment(){
+  pending = null;
+  attachPreview.hidden = true;
+  attachPreview.innerHTML = "";
+  fileInput.value = "";
+}
+
+function renderPending(){
+  if (!pending) return clearAttachment();
+  attachPreview.hidden = false;
+  attachPreview.innerHTML = "";
+  const img = new Image();
+  img.src = pending.thumb || pending.url;
+  const meta = document.createElement("div");
+  meta.className = "meta";
+  meta.textContent = pending.kind === "video"
+    ? "видео · " + pending.name + " · " + humanSize(pending.size) + (pending.dur ? " · " + pending.dur : "")
+    : "фото · " + pending.name + " · " + (pending.dims || "") + " · " + humanSize(pending.size);
+  const x = document.createElement("button");
+  x.textContent = "✕";
+  x.title = "Убрать";
+  x.onclick = clearAttachment;
+  attachPreview.appendChild(img);
+  attachPreview.appendChild(meta);
+  attachPreview.appendChild(x);
+}
+
+function readImage(file){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => {
+      const max = 1400;
+      let w = im.naturalWidth, h = im.naturalHeight;
+      const k = Math.min(1, max / Math.max(w, h));
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(w * k);
+      cv.height = Math.round(h * k);
+      cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+      const vmax = 768;
+      let vthumb = "";
+      try {
+        const vk = Math.min(1, vmax / Math.max(cv.width, cv.height));
+        const vc = document.createElement("canvas");
+        vc.width = Math.max(1, Math.round(cv.width * vk));
+        vc.height = Math.max(1, Math.round(cv.height * vk));
+        vc.getContext("2d").drawImage(im, 0, 0, vc.width, vc.height);
+        vthumb = vc.toDataURL("image/jpeg", 0.7);
+      } catch (e) {}
+      resolve({ url, thumb: cv.toDataURL("image/jpeg", 0.8), vthumb, dims: w + "×" + h });
+    };
+    im.onerror = reject;
+    im.src = url;
+  });
+}
+
+function readVideo(file){
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const v = document.createElement("video");
+    v.preload = "metadata";
+    v.muted = true;
+    v.src = url;
+    const done = () => {
+      let dur = "";
+      if (v.duration && isFinite(v.duration)) {
+        const m = Math.floor(v.duration / 60), sec = Math.round(v.duration % 60);
+        dur = m + ":" + String(sec).padStart(2, "0");
+      }
+      let thumb = "";
+      try {
+        const cv = document.createElement("canvas");
+        const k = Math.min(1, 640 / Math.max(v.videoWidth || 1, v.videoHeight || 1));
+        cv.width = Math.max(1, Math.round((v.videoWidth || 320) * k));
+        cv.height = Math.max(1, Math.round((v.videoHeight || 180) * k));
+        cv.getContext("2d").drawImage(v, 0, 0, cv.width, cv.height);
+        thumb = cv.toDataURL("image/jpeg", 0.7);
+      } catch (e) {}
+      resolve({ url, thumb, dur, dims: (v.videoWidth || "?") + "×" + (v.videoHeight || "?") });
+    };
+    v.onloadeddata = () => { try { v.currentTime = 0.1; } catch (e) { done(); } };
+    v.onseeked = done;
+    v.onerror = done;
+    setTimeout(done, 2500);
+  });
+}
+
+async function handleFiles(files){
+  const file = files && files[0];
+  if (!file) return;
+  if (!/^(image|video)\//.test(file.type)) {
+    bubble("Это не фото и не видео. Такое я не жую.", "sys");
+    return;
+  }
+  if (file.size > 25 * 1024 * 1024) {
+    bubble("Слишком жирный файл, больше 25 МБ не пролезает.", "sys");
+    return;
+  }
+  try {
+    if (file.type.startsWith("video/")) {
+      const v = await readVideo(file);
+      pending = { kind: "video", name: file.name, size: file.size, url: v.url, thumb: v.thumb, dims: v.dims, dur: v.dur };
+    } else {
+      const im = await readImage(file);
+      pending = { kind: "image", name: file.name, size: file.size, url: im.url, thumb: im.thumb, vthumb: im.vthumb, dims: im.dims };
+    }
+    renderPending();
+  } catch (e) {
+    bubble("Файл не открылся, попробуй другой.", "sys");
+  }
+}
+
+function mediaBubble(p, mine){
+  const box = document.createElement("div");
+  box.className = "msg " + (mine ? "me " : "her ") + "pic";
+  const img = new Image();
+  img.src = p.thumb || p.url;
+  img.alt = p.name;
+  img.onclick = () => window.open(p.url, "_blank");
+  box.appendChild(img);
+  if (p.kind === "video") {
+    const play = document.createElement("div");
+    play.className = "play";
+    play.textContent = "▶";
+    box.appendChild(play);
+  }
+  chat.appendChild(box);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+attachBtn.onclick = () => fileInput.click();
+fileInput.onchange = () => handleFiles(fileInput.files);
+chat.addEventListener("dragover", (e) => { e.preventDefault(); });
+chat.addEventListener("drop", (e) => {
+  e.preventDefault();
+  handleFiles(e.dataTransfer && e.dataTransfer.files);
+});
+window.addEventListener("paste", (e) => {
+  const items = e.clipboardData && e.clipboardData.files;
+  if (items && items.length) handleFiles(items);
+});
+
+// ---------- диалог ----------
+let busy = false;
+async function send(raw){
+  const text = (raw || "").trim();
+  if ((!text && !pending) || busy) return;
+  $("text").value = "";
+
+  try { mood.note(text); } catch (e) {}
+  setLastUser(Date.now());
+  try { autoFact(text); } catch (e) {}
+
+  const CRISIS = /(не хочу жить|хочу умереть|покончить с собой|убить себя|суицид|резать себя|себе навредить)/i;
+  if (CRISIS.test(text)){
+    bubble(text, "me");
+    const help = "Стоп. Это не шутки. Позвони 112 или скажи кому-то живому прямо сейчас — маме, другу, врачу. Я останусь тут, но я не заменю человека. Ты можешь позвонить на телефон доверия в своём городе, номер есть в интернете.";
+    bubble(help, "her");
+    try { speak(help); } catch (e) {}
+    mood.s.a = Math.min(100, mood.s.a + 10);
+    mood.s.o = false;
+    mood.render();
+    return;
+  }
+  const eSkin = text.match(/^(?:включи |переключи |поставь )?(неон|vhs|лёд|лед|базовый|базу)[.!]*$/i);
+  if (eSkin){
+    const smap = { "неон": "neon", "vhs": "vhs", "лёд": "ice", "лед": "ice", "базовый": "base", "базу": "base" };
+    const sk2 = smap[eSkin[1].toLowerCase()] || "base";
+    localStorage.setItem("capri_skin", sk2);
+    try { applySkin(); } catch (e) {}
+    try { const sel = $("skinSel"); if (sel) sel.value = sk2; } catch (e) {}
+    try { const chip = $("stripSkin"); if (chip) chip.textContent = ({ base: "базовый", neon: "неон", vhs: "vhs", ice: "лёд" })[sk2]; } catch (e) {}
+    bubble(text, "me");
+    const line = { base: "Базовый. Как было.", neon: "Неон. Светится.", vhs: "VHS. Смотри, не засмотрись.", ice: "Лёд. Холодно и красиво." }[sk2];
+    bubble(line, "her");
+    return;
+  }
+  const dateNote = parseDates(text);
+  if (dateNote){ bubble(text, "me"); bubble(dateNote, "her"); return; }
+  const reminder = parseReminder(text);
+  if (reminder){ bubble(text, "me"); bubble(reminder, "her"); speak(reminder); return; }
+
+  if (/^(стоп|стоп-?кран|хватит|замолчи|помолчи|тихо|выключи звук)[.!]*$/i.test(text)){
+    try { stopSpeaking(); } catch (e) {}
+    setTyping(false);
+    bubble(text, "me");
+    bubble("Всё. Молчу.", "her");
+    return;
+  }
+
+  let attach = null;
+  let visionText = "";
+  if (pending){
+    attach = pending;
+    mediaBubble(attach, true);
+    clearAttachment();
+    if (attach.kind === "image" ? (attach.vthumb || attach.thumb) : attach.thumb){
+      const vm = await visionModel();
+      if (vm){
+        setStatus("смотрит");
+        try {
+          const src = attach.kind === "image" ? (attach.vthumb || attach.thumb) : attach.thumb;
+          visionText = await describeImage(src, vm, attach.kind === "video");
+        } catch (e) {}
+        setStatus("в сети");
+      }
+    }
+    if (!text){
+      if (!store.key){ bubble("Нет ключа. Нажми ⚙ и вставь ключ DeepSeek.", "sys"); openSettings(); return; }
+      busy = true; setStatus("смотрит");
+      try {
+        setTyping(true);
+        let live = null;
+        const raw = await askModelSafe({
+          model: store.model, temperature: 0.8, max_tokens: 320,
+          messages: [...systemMessages(),
+                     {role:"user", content: attachNote(attach, visionText) + " Скажи коротко, что думаешь про этот файл."}]
+        }, (acc, final) => {
+          const shown = clean(acc);
+          if (!live){
+            setTyping(false);
+            live = bubble(shown || "…", "her");
+          } else {
+            setBody(live, shown || "…");
+          }
+          if (final) scrollToBottom(false);
+        });
+        setTyping(false);
+        const a = clean(raw) || "Ну и что это?";
+        if (live) setBody(live, a); else bubble(a, "her");
+        speak(a);
+      } catch(e){
+        setTyping(false);
+        toast(e.message || "Нет связи с моделью.", "err");
+      } finally { busy = false; setStatus("в сети"); }
+      return;
+    }
+  }
+
+  let webNote = "";
+  if (WEB_RE.test(text) && !IMAGE_RE.test(text)){
+    setStatus("ищет");
+    try { webNote = await webLookup(text); } catch (e) {}
+    setStatus("думает");
+  }
+
+  const memo = memoryCommand(text);
+  if (memo !== null){ bubble(text, "me"); bubble(memo, "her"); speak(memo); return; }
+
+  if (IMAGE_RE.test(text)){ makeImage(text); return; }
+
+  const askedSelfie = wantsSelfie(text);
+  bubble(text, "me");
+  if (!store.key){
+    const demo = demoReply(text);
+    bubble(demo, "her");
+    try { speak(demo); } catch (e) {}
+    return;
+  }
+
+  busy = true; setStatus("думает");
+  lastUserText = text;
+  const history = store.history;
+  history.push({role:"user", content: (attach ? attachNote(attach, visionText) + " " : "") + text + (webNote ? "\n\n[из сети: " + webNote + "]" : "")});
+
+  setTyping(true);
+  let live = null;
+  try {
+    const raw = await askModelSafe({
+      model: store.model, temperature: 0.8, max_tokens: 800,
+      messages: [...(store.mode === "teto" ? [{role:"system", content: tetoPrompt()}] : systemMessages()), ...trimHistory(history)]
+    }, (acc, final) => {
+      const shown = clean(acc.replace(/#selfie\b/gi, ""));
+      if (!live){
+        setTyping(false);
+        live = bubble(shown || "…", "her");
+      } else {
+        setBody(live, shown || "…");
+      }
+      if (final) scrollToBottom(false);
+    });
+    setTyping(false);
+
+    try {
+      localStorage.setItem("capri_last_log", JSON.stringify({
+        at: Date.now(),
+        mood: MOOD_NAME[mood.s.l],
+        affection: mood.s.a,
+        irritation: mood.s.i,
+        facts: factsLoad().slice(-6),
+        keys: String(localStorage.getItem("capri_keys") || "").slice(0, 200),
+        profile: String(localStorage.getItem("capri_profile") || "").slice(0, 200),
+        web: webNote ? webNote.slice(0, 300) : "",
+        sysTail: systemPrompt().slice(-700)
+      }));
+    } catch (e) {}
+
+    let rawAnswer = clean(raw);
+    try { localStorage.setItem("capri_last_raw", String(raw || "").slice(0, 400)); } catch (e) {}
+    if (!rawAnswer){
+      try {
+        const retryRaw = await askModelSafe({
+          model: store.model, temperature: 0.95, max_tokens: 500,
+          messages: [...trimHistory(history),
+            { role: "user", content: "Ответь обычным текстом, без ремарок в скобках и без «…». Просто скажи что-нибудь по-человечески." }]
+        }, () => {});
+        rawAnswer = clean(retryRaw);
+        try { localStorage.setItem("capri_last_raw", String(retryRaw || "").slice(0, 400)); } catch (e) {}
+      } catch (e) {}
+    }
+    if (!rawAnswer) rawAnswer = "Я тут. Зависла на секунду — повтори?";
+    const withSelfie = /#selfie\b/i.test(String(raw || ""));
+    let answer = rawAnswer.replace(/#selfie\b/gi, "").replace(/\s{2,}/g, " ").trim() || "Вот. Не засматривайся.";
+    try { answer = await runDeskActions(answer); } catch (e) {}
+    if (store.mode === "group"){
+      setTimeout(async () => {
+        try { await tetoReply(text); } catch (e) {}
+        const praise = PRAISE_RE.test(text);
+        const toCapri = /капри/i.test(text);
+        const toTeto = /тето|тете|тету/i.test(text);
+        if (praise && toCapri) setTimeout(() => jealousSay("teto"), 900);
+        else if (praise && toTeto) setTimeout(() => jealousSay("capri"), 900);
+        else if (Math.random() < 0.3) setTimeout(() => jealousSay(Math.random() < 0.5 ? "capri" : "teto"), 1200);
+      }, 500);
+    }
+    if (!answer) answer = "Готово.";
+    if (live) setBody(live, answer); else bubble(answer, "her");
+    history.push({role:"assistant", content:answer});
+    store.history = history;
+    if (history.length % 15 === 0) setTimeout(() => { try { summarizeMemory(); } catch (e) {} }, 1200);
+    if (withSelfie || askedSelfie) showSelfie();
+    speak(answer);
+    if (store.history.length % 12 === 0) consolidateMemory(false);
+  } catch(e){
+    setTyping(false);
+    const errEl = bubble(e.message || "Нет связи с моделью.", "sys");
+    const again = document.createElement("button");
+    again.className = "retry";
+    again.textContent = "Повторить";
+    again.onclick = () => { errEl.remove(); send(text); };
+    errEl.appendChild(again);
+    toast(e.message || "Нет связи с моделью.", "err");
+  } finally {
+    busy = false; setStatus("в сети");
+  }
+}
+
+const IMAGE_RE = /(нарисуй|сгенерируй|нарисуешь|сделай\s+(фото|картинк|изображени|арт|рисунок)|покажи\s+(фото|картинк|изображени|арт|рисунок))/i;
+const STOP = new Set(["нарисуй", "сгенерируй", "нарисуешь", "сделай", "покажи", "мне", "пожалуйста", "пж",
+                      "фото", "картинку", "картинка", "картинки", "изображение", "арт", "рисунок"]);
+
+function imagePrompt(text){
+  return text
+    .replace(/^капри[,.!\s]*/i, "")
+    .split(/\s+/)
+    .filter(w => w && !STOP.has(w.toLowerCase().replace(/[,.!?]+$/, "")))
+    .join(" ")
+    .trim();
+}
+
+let lastImageAt = 0;
+
+async function makeImage(text){
+  if (busy) return;
+  const wait = 50 - (Date.now() - lastImageAt) / 1000;
+  if (wait > 0){
+    bubble(`Лимит бесплатных картинок: одна в 45 секунд. Подожди ${Math.ceil(wait)} с.`, "sys");
+    return;
+  }
+  bubble(text, "me");
+  lastImageAt = Date.now();
+  const prompt = imagePrompt(text) || text;
+  const token = localStorage.getItem("capri_img_token") || "";
+  const url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) +
+              "?width=1024&height=1024&nologo=true&seed=" + Math.floor(Math.random() * 1e6) +
+              (token ? "&token=" + encodeURIComponent(token) : "");
+  const box = document.createElement("div");
+  box.className = "msg her pic";
+  const img = new Image();
+  img.alt = prompt;
+  img.src = url;
+  img.onclick = () => window.open(url, "_blank");
+  box.appendChild(img);
+  chat.appendChild(box);
+  chat.scrollTop = chat.scrollHeight;
+  busy = true;
+  setStatus("рисую");
+  img.onload = () => { busy = false; setStatus("в сети"); speak("Готово."); };
+  img.onerror = () => {
+    busy = false;
+    setStatus("в сети");
+    box.className = "msg sys";
+    box.textContent = "Не получилось нарисовать, попробуй ещё раз.";
+  };
+}
+
+const VISION_URL = "http://127.0.0.1:11434";
+
+const VISION_PROVIDERS = {
+  deepseek: { base: "https://api.deepseek.com/v1", model: "deepseek-flash" },
+  proxyapi: { base: "https://api.proxyapi.ru/openai/v1", model: "gpt-4o-mini" },
+  mistral:  { base: "https://api.mistral.ai/v1", model: "pixtral-12b-2409" },
+  zhipu:    { base: "https://open.bigmodel.cn/api/paas/v4", model: "glm-4v-flash" },
+  openai:   { base: "https://api.openai.com/v1", model: "gpt-4o-mini" }
+};
+
+async function cloudVision(dataUrl, isVideo){
+  const vk = store.vkey;
+  if (!vk) return "";
+  const prov = VISION_PROVIDERS[store.vprov] || VISION_PROVIDERS.proxyapi;
+  const model = store.vmodel || prov.model;
+  const prompt = (isVideo ? "Это кадр из видео. " : "") +
+    "Опиши, что видно: объекты, люди, обстановка, заметный текст на изображении. Коротко, 2-4 предложения, по-русски.";
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 60000);
+  try {
+    const r = await fetch(prov.base + "/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + vk },
+      body: JSON.stringify({
+        model: model,
+        max_tokens: 300,
+        temperature: 0.2,
+        messages: [{ role: "user", content: [
+          { type: "text", text: prompt },
+          { type: "image_url", image_url: { url: dataUrl, detail: "low" } }
+        ]}]
+      }),
+      signal: ctrl.signal
+    });
+    clearTimeout(t);
+    if (!r.ok) return "";
+    const d = await r.json();
+    const c = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+    return typeof c === "string" ? c.trim() : "";
+  } catch (e) {
+    clearTimeout(t);
+    return "";
+  }
+}
+
+async function visionModel(){
+  if (store.vkey) return "cloud";
+  if (window.capriVision){
+    const local = await window.capriVision.model();
+    if (local) return local;
+  }
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 2000);
+    const r = await fetch(VISION_URL + "/api/tags", { signal: ctrl.signal });
+    clearTimeout(t);
+    if (!r.ok) return null;
+    const d = await r.json();
+    const names = (d.models || []).map(m => m.name || "");
+    return names.find(n => /qwen2\.5vl|qwen2-vl|llava|moondream|granite.*vision|minicpm-v/i.test(n)) || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function describeImage(dataUrl, model, isVideo){
+  const b64 = String(dataUrl).split(",")[1];
+  if (!b64) return "";
+  if (store.vkey){
+    return await cloudVision(dataUrl, isVideo);
+  }
+  if (window.capriVision){
+    const out = await window.capriVision.describe(dataUrl, isVideo);
+    return out || "";
+  }
+  const prompt = (isVideo ? "Это кадр из видео. " : "") +
+    "Опиши, что видно: объекты, люди, обстановка, заметный текст на изображении. Коротко, 2-4 предложения, по-русски.";
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 180000);
+  const r = await fetch(VISION_URL + "/api/generate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model: model, prompt: prompt, images: [b64], stream: false }),
+    signal: ctrl.signal
+  });
+  clearTimeout(t);
+  if (!r.ok) throw new Error("vision " + r.status);
+  const d = await r.json();
+  return (d.response || "").trim();
+}
+
+function attachNote(a, vision){
+  const kind = a.kind === "video" ? "видео" : "фото";
+  let note = "[пользователь прислал " + kind + ": " + a.name + ", " + humanSize(a.size);
+  if (a.dims) note += ", " + a.dims;
+  if (a.dur) note += ", " + a.dur;
+  note += "]";
+  if (vision) note += " На " + (a.kind === "video" ? "кадре из видео" : "изображении") + ": " + vision;
+  return note;
+}
+
+function showSelfie(){
+  const box = document.createElement("div");
+  box.className = "msg her pic";
+  const img = new Image();
+  img.alt = "Капри";
+  img.src = "self.png";
+  img.onclick = () => window.open("self.png", "_blank");
+  box.appendChild(img);
+  chat.appendChild(box);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function wantsSelfie(text){
+  return /(покаж\w*\s+себя|как\s+ты\s+выглядишь|тво[йя]\s+(аватар|портрет|внешност)|скинь\s+(своё|свое)\s+фото|фото\s+себя|покажи\s+(свой|свое)\s+(арт|вид|аватар))/i.test(text || "");
+}
+
+// ---------- слух: постоянное прослушивание микрофона ----------
+let earStream = null, earTimer = null, earBusy = false, earCtx = null, earAnalyser = null;
+let earLog = [];
+
+function blobToDataUrl(blob){
+  return new Promise((res) => {
+    const fr = new FileReader();
+    fr.onload = () => res(String(fr.result || ""));
+    fr.onerror = () => res("");
+    fr.readAsDataURL(blob);
+  });
+}
+
+function earLoudness(){
+  if (!earAnalyser) return 0;
+  const buf = new Uint8Array(earAnalyser.fftSize);
+  earAnalyser.getByteTimeDomainData(buf);
+  let sum = 0;
+  for (let i = 0; i < buf.length; i++){ const v = (buf[i] - 128) / 128; sum += v * v; }
+  return Math.sqrt(sum / buf.length);
+}
+
+function handleHeard(text){
+  const t = String(text || "").trim();
+  if (t.length < 2) return;
+  earLog.push(t);
+  if (earLog.length > 8) earLog.shift();
+  if (busy) return;
+  if (/капри/i.test(t)){
+    const q = t.replace(/^.*?капри[,.!\s]*/i, "").trim();
+    send(q || "ты меня звала?");
+  }
+}
+
+async function startEar(){
+  if (earStream) return;
+  if (!store.vkey){ bubble("Для слуха нужен ключ зрения (proxyapi) в настройках.", "sys"); return; }
+  try {
+    let mic = null;
+    try {
+      const devs = await navigator.mediaDevices.enumerateDevices();
+      mic = devs.find(d => d.kind === "audioinput" && /me6s/i.test(d.label || "")) ||
+            devs.find(d => d.kind === "audioinput");
+    } catch (e) {}
+    const constraints = mic ? { audio: { deviceId: { exact: mic.deviceId } } } : { audio: true };
+    earStream = await navigator.mediaDevices.getUserMedia(constraints);
+  } catch (e) {
+    bubble("Не дала доступ к микрофону — слух не включить.", "sys");
+    return;
+  }
+  try {
+    earCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = earCtx.createMediaStreamSource(earStream);
+    earAnalyser = earCtx.createAnalyser();
+    earAnalyser.fftSize = 1024;
+    src.connect(earAnalyser);
+  } catch (e) {}
+  setStatus("слушаю");
+  earLoop();
+}
+
+function earLoop(){
+  if (!earStream) return;
+  const mime = (window.MediaRecorder && MediaRecorder.isTypeSupported("audio/webm;codecs=opus"))
+    ? "audio/webm;codecs=opus" : "audio/webm";
+  let rec = null;
+  try { rec = new MediaRecorder(earStream, { mimeType: mime, audioBitsPerSecond: 32000 }); }
+  catch (e) { rec = new MediaRecorder(earStream); }
+  const chunks = [];
+  let peak = 0;
+  const meter = setInterval(() => { peak = Math.max(peak, earLoudness()); }, 250);
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = async () => {
+    clearInterval(meter);
+    const blob = new Blob(chunks, { type: "audio/webm" });
+    if (blob.size > 4000 && peak > 0.02 && window.capriEar){
+      const dataUrl = await blobToDataUrl(blob);
+      const text = await window.capriEar.transcribe(dataUrl, store.vkey, "audio/webm");
+      if (text) handleHeard(text);
+    }
+    if (earStream) setTimeout(earLoop, 150);
+  };
+  try { rec.start(); } catch (e) { return; }
+  earTimer = setTimeout(() => { try { rec.stop(); } catch (e) {} }, 6000);
+}
+
+function stopEar(){
+  try { if (earTimer) clearTimeout(earTimer); } catch (e) {}
+  earTimer = null;
+  if (earStream){
+    try { earStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+    earStream = null;
+  }
+  if (earCtx){ try { earCtx.close(); } catch (e) {} earCtx = null; }
+  earAnalyser = null;
+  setStatus(store.key ? "в сети" : "нужен ключ");
+}
+
+let memoBusy = false;
+async function consolidateMemory(force){
+  if (memoBusy || !store.key) return 0;
+  const h = store.history;
+  if (!h.length) return 0;
+  if (!force && h.length < 16) return 0;
+  memoBusy = true;
+  try {
+    const tail = h.slice(-30).map(m => (m.role === "user" ? "он: " : "ты: ") + String(m.content).slice(0, 400)).join("\n");
+    const r = await fetch(API_BASE + "/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + store.key },
+      body: JSON.stringify({
+        model: store.model, stream: false, temperature: 0.2, max_tokens: 900,
+        messages: [
+          { role: "system", content: "Ты ведёшь личные заметки о собеседнике. Из диалога выбери только устойчивые факты о нём: имя, возраст, город, работа, учёба, интересы, привычки, важные события, предпочтения. Не бери мелочи и сиюминутное. Верни до 3 фактов, каждый с новой строки, без нумерации, кавычек и тире. Если устойчивых фактов нет — верни пустую строку." },
+          { role: "user", content: tail }
+        ]
+      })
+    });
+    if (!r.ok) return 0;
+    const d = await r.json();
+    const raw = String((d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || "");
+    const facts = raw.split("\n")
+      .map(x => x.replace(/^[-•*\d.\s]+/, "").trim())
+      .filter(x => x.length > 3 && x.length < 300);
+    if (!facts.length) return 0;
+    const mem = store.memory;
+    let added = 0;
+    for (const f of facts){
+      if (!mem.some(x => x.toLowerCase() === f.toLowerCase())){ mem.push(f); added++; }
+    }
+    if (added) store.memory = mem;
+    return added;
+  } catch (e) {
+    return 0;
+  } finally {
+    memoBusy = false;
+  }
+}
+
+function memoryCommand(text){
+  const low = text.toLowerCase();
+  let m = text.match(/^запомни,?\s+(?:что\s+)?(.+)$/i);
+  if (m){
+    const fact = m[1].trim().slice(0,300);
+    store.memory = store.memory.filter(x => x.toLowerCase() !== fact.toLowerCase()).concat(fact);
+    return "Запомнила.";
+  }
+  if (/^\/?(забудь всё|очисти память)$/.test(low)){ store.memory = []; return "Память очищена."; }
+  if (/^\/?(что ты помнишь|что ты обо мне знаешь|память)$/.test(low)){
+    const parts = [];
+    const prof = String(localStorage.getItem("capri_profile") || "").trim();
+    if (prof) parts.push("профиль: " + prof);
+    const facts = factsLoad().slice(-10);
+    if (facts.length) parts.push(facts.join("; "));
+    if (store.memory.length) parts.push(store.memory.join("; "));
+    return parts.length ? "Помню: " + parts.join(". ") + "." : "Пока пусто.";
+  }
+  return null;
+}
+
+$("send").onclick = () => send($("text").value);
+$("text").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); send($("text").value); }
+});
+
+// ---------- настройки ----------
+const dlg = $("settings");
+function openSettings(){
+  try { activateTab(store.key ? (localStorage.getItem("capri_last_tab") || "voice") : "keys"); } catch (e) {}
+  try { fillVoiceList(); } catch (e) {}
+  $("key").value = store.key;
+  $("model").value = ["deepseek-flash", "deepseek-v4-pro"].includes(store.model) ? store.model : "deepseek-flash";
+  if ($("modelCustom")) $("modelCustom").value = ["deepseek-flash", "deepseek-v4-pro"].includes(store.model) ? "" : store.model;
+  if ($("apiBase")) $("apiBase").value = store.apiBase;
+  if ($("bigTextOn")) $("bigTextOn").checked = document.documentElement.classList.contains("bigtext");
+  if ($("liteModeOn")) $("liteModeOn").checked = document.documentElement.classList.contains("lite");
+  if ($("localOn")) $("localOn").checked = localStorage.getItem("capri_local_on") === "1";
+  if ($("localUrl")) $("localUrl").value = localStorage.getItem("capri_local_url") || "";
+  if ($("localModel")) $("localModel").value = localStorage.getItem("capri_local_model") || "";
+  if ($("usageBox")) $("usageBox").textContent = usageText();
+  if ($("privacyNote")) $("privacyNote").textContent = privacyText();
+  $("imgtoken").value = store.imgtoken;
+  $("vprov").value = VISION_PROVIDERS[store.vprov] ? store.vprov : "proxyapi";
+  $("vkey").value = store.vkey;
+  $("vmodel").value = store.vmodel;
+  updatePersonaInfo();
+  $("ttsOn").checked = store.tts === "1";
+if ($("voiceFallback")){
+  $("voiceFallback").checked = localStorage.getItem("capri_voice_fallback") === "1";
+  $("voiceFallback").onchange = () => localStorage.setItem("capri_voice_fallback", $("voiceFallback").checked ? "1" : "0");
+}
+  $("earOn").checked = store.ear === "1";
+  $("fx").value = store.fx;
+  $("fxVal").textContent = Number(store.fx).toFixed(1);
+  if ($("voiceRate")){
+    $("voiceRate").value = store.voiceRate;
+    $("rateVal").textContent = Number(store.voiceRate).toFixed(2);
+  }
+  markAdult();
+  if ($("abilities")) $("abilities").value = store.abilities;
+  if ($("keyMem")) $("keyMem").value = localStorage.getItem("capri_keys") || "";
+  if ($("profileBox")) $("profileBox").value = localStorage.getItem("capri_profile") || "";
+  renderFacts();
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open","");
+}
+$("scrollDown").onclick = () => scrollToBottom(true);
+
+function refreshSoundBtn(){
+  const b = $("soundToggle");
+  if (!b) return;
+  const on = store.tts === "1";
+  b.textContent = on ? "🔊" : "🔇";
+  b.classList.toggle("off", !on);
+}
+$("soundToggle").onclick = () => {
+  store.tts = store.tts === "1" ? "0" : "1";
+  refreshSoundBtn();
+  if (store.tts === "0"){
+    try { stopSpeaking(); } catch (e) {}
+  }
+  toast(store.tts === "1" ? "Звук включён" : "Звук выключен");
+  if (store.tts === "1" && $("ttsOn")) $("ttsOn").checked = true;
+};
+refreshSoundBtn();
+
+function activateTab(name){
+  document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.dataset.tab === name));
+  document.querySelectorAll(".pane").forEach((p) => p.classList.toggle("active", p.id === "pane-" + name));
+  try { localStorage.setItem("capri_last_tab", name); } catch (e) {}
+  if (name === "mem"){ renderMemList(); renderReminders(); }
+  if (name === "live") activity.refresh();
+  if (name === "about") renderStats();
+  if (name === "more"){ try { if ($("usageBox")) $("usageBox").textContent = usageText(); } catch (e) {} }
+}
+document.querySelectorAll(".tab").forEach((t) => { t.onclick = () => activateTab(t.dataset.tab); });
+
+function renderMemList(){
+  const box = $("memList");
+  if (!box) return;
+  const mem = store.memory;
+  box.innerHTML = "";
+  $("memEmpty").hidden = mem.length > 0;
+  mem.forEach((fact, i) => {
+    const row = document.createElement("div");
+    row.className = "memitem";
+    const span = document.createElement("span");
+    span.textContent = fact;
+    const del = document.createElement("button");
+    del.textContent = "✕";
+    del.title = "Убрать";
+    del.onclick = () => {
+      const mem2 = store.memory.filter((_, idx) => idx !== i);
+      store.memory = mem2;
+      renderMemList();
+      toast("Убрала из памяти");
+    };
+    row.appendChild(span);
+    row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+
+function renderReminders(){
+  const box = $("remList");
+  if (!box) return;
+  let rem = [];
+  try { rem = remindersLoad(); } catch (e) {}
+  rem.sort((a, b) => a.at - b.at);
+  box.innerHTML = "";
+  if (!rem.length){
+    box.innerHTML = '<div class="hint">Пока нет. Скажи ей: «напомни в 18:00 выпить воды».</div>';
+    return;
+  }
+  rem.forEach((r) => {
+    const row = document.createElement("div");
+    row.className = "memitem";
+    const span = document.createElement("span");
+    span.textContent = fmtReminderTime(r.at) + " — " + r.text;
+    const del = document.createElement("button");
+    del.textContent = "✕";
+    del.title = "Убрать";
+    del.onclick = () => {
+      const left = remindersLoad().filter((x) => !(x.at === r.at && x.text === r.text));
+      remindersSave(left);
+      renderReminders();
+    };
+    row.appendChild(span);
+    row.appendChild(del);
+    box.appendChild(row);
+  });
+}
+
+function renderStats(){
+  const box = $("statsBox");
+  if (!box) return;
+  const chars = (personaText || "").length;
+  const hist = store.history.length;
+  const mem = store.memory.length;
+  box.textContent = "Характер: " + chars + " символов. Сообщений в истории: " + hist + ". Заметок: " + mem + ".";
+}
+
+function fillVoiceList(){
+  const sel = $("voiceSel");
+  if (!sel || !window.speechSynthesis) return;
+  const voices = speechSynthesis.getVoices().filter((v) => /^ru/i.test(v.lang));
+  const saved = store.voice;
+  sel.innerHTML = '<option value="">Системный по умолчанию</option>';
+  voices.forEach((v) => {
+    const o = document.createElement("option");
+    o.value = v.voiceURI;
+    o.textContent = v.name;
+    if (saved === v.voiceURI) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+
+function markAdult(){
+  const v = store.adult;
+  document.querySelectorAll(".age").forEach((b) => {
+    b.classList.toggle("primary", b.dataset.adult === v);
+    b.classList.toggle("act", true);
+  });
+}
+
+function setAdult(v){
+  store.adult = String(v);
+  markAdult();
+  const hint = $("adultHint");
+  if (hint) hint.textContent = v === "1"
+    ? "18+ включено: Капри ругается как хочет, без ограничений."
+    : "18+ выключено: матов в её речи не будет.";
+  try { toast(v === "1" ? "18+ включено" : "18+ выключено — матов не будет"); } catch (e) {}
+  try { loadPersona().then(updatePersonaInfo); } catch (e) {}
+}
+
+$("adultYes").onclick = () => setAdult("1");
+$("adultNo").onclick = () => setAdult("0");
+
+function renderWhy(){
+  let log = null;
+  try { log = JSON.parse(localStorage.getItem("capri_last_log") || "null"); } catch (e) {}
+  if (!log) return "Пока не о чем говорить.";
+  return "Настроение: " + log.mood + " (тепло " + log.affection + ", раздражение " + log.irritation + ").\n" +
+    (log.web ? "Искала в сети: " + log.web.slice(0, 160) + "\n" : "") +
+    (log.facts && log.facts.length ? "Помнила: " + log.facts.join("; ") + "\n" : "") +
+    (log.keys ? "Ключевое: " + log.keys + "\n" : "") +
+    (log.profile ? "Профиль: " + log.profile + "\n" : "");
+}
+
+$("weekRecap").onclick = () => {
+  const facts = factsLoad().slice(-12);
+  let hist = {};
+  try { hist = JSON.parse(localStorage.getItem("capri_moodhist") || "{}"); } catch (e) {}
+  const days = Object.keys(hist).sort().slice(-7);
+  const names = MOOD_NAME;
+  const moodLine = days.map((d) => {
+    const pairs = Object.entries(hist[d]).sort((a, b) => b[1] - a[1]);
+    const top = pairs.length ? pairs[0][0] : "3";
+    return d.slice(5) + " — " + (names[top] || "обычное");
+  }).join(", ");
+  const txt = "За неделю: " + (facts.length ? facts.join("; ") : "ничего нового не записала") +
+    (moodLine ? ". Настроение по дням: " + moodLine : "") + ".";
+  bubble(txt, "her");
+};
+
+$("whyAnswer").onclick = () => bubble(renderWhy(), "sys");
+
+$("pushOn").onclick = async () => {
+  try {
+    const p = await Notification.requestPermission();
+    bubble(p === "granted" ? "Уведомления включены." : "Ты не разрешил.", "sys");
+  } catch (e) { bubble("Тут уведомления не дают.", "sys"); }
+};
+
+$("factsList") && renderFacts();
+
+// ---------- дневник и привычки ----------
+function dayKey(d){ const x = d || new Date(); return x.toISOString().slice(0, 10); }
+function diaryLoad(){ try { return JSON.parse(localStorage.getItem("capri_diary") || "{}"); } catch (e) { return {}; } }
+function habitsLoad(){ try { return JSON.parse(localStorage.getItem("capri_habits") || "{}"); } catch (e) { return {}; } }
+
+function diaryRender(){
+  const ta = $("diaryToday");
+  if (!ta) return;
+  const all = diaryLoad();
+  ta.value = all[dayKey()] || "";
+}
+diaryRender();
+
+$("diarySave") && ($("diarySave").onclick = () => {
+  const all = diaryLoad();
+  all[dayKey()] = String($("diaryToday").value || "").trim();
+  localStorage.setItem("capri_diary", JSON.stringify(all));
+  bubble("Записала. Это останется между нами.", "her");
+});
+
+$("diaryRead") && ($("diaryRead").onclick = () => {
+  const all = diaryLoad();
+  const keys = Object.keys(all).sort().slice(-3).reverse();
+  if (!keys.length) return bubble("Дневник пустой. Начни сегодня.", "her");
+  const txt = keys.map((k) => k.slice(5) + ": " + all[k]).join("\n");
+  bubble(txt, "sys");
+});
+
+$("habitsBox") && ($("habitsBox").value = (habitsLoad().list || []).join("\n"));
+
+$("habitsDone") && ($("habitsDone").onclick = () => {
+  const h = habitsLoad();
+  h.list = String($("habitsBox").value || "").split("\n").map((x) => x.trim()).filter(Boolean);
+  h.log = h.log || {};
+  h.log[dayKey()] = h.list.slice();
+  localStorage.setItem("capri_habits", JSON.stringify(h));
+  const marked = Object.keys(h.log).length;
+  bubble("Отметила " + h.list.length + " привычек. Дней подряд: " + marked + ".", "her");
+});
+
+function modeLabel(){
+  const m = store.mode;
+  return m === "teto" ? "Тето" : m === "group" ? "Капри и Тето" : "Капри";
+}
+
+function renderHistory(){
+  chat.innerHTML = "";
+  lastDayLabel = "";
+  const saved = store.history;
+  if (saved.length){
+    saved.forEach((m) => {
+      const kind = m.role === "user" ? "me" : (String(m.content).startsWith("Тето:") ? "her teto" : "her");
+      const txt = String(m.content).replace(/^Тето:\s*/, "");
+      bubble(txt, kind);
+    });
+  } else {
+    const hello = store.mode === "teto"
+      ? "Привет. Я Тето. Тут тихо и спокойно — рассказывай."
+      : store.mode === "group"
+        ? "Я на месте. Тето тоже. Пиши — ответим вдвоём."
+        : "Я на связи. Говори или пиши — я отвечу голосом.";
+    bubble(hello, "her");
+  }
+  const nm = document.getElementById("moodName");
+  if (nm) nm.textContent = store.mode === "capri" ? MOOD_NAME[mood.s.l] : (store.mode === "teto" ? "тето" : "втроём");
+}
+
+function switchMode(m){
+  store.mode = m;
+  document.body.dataset.mode = m;
+  const face = document.getElementById("face");
+  if (face) face.src = m === "teto" ? "teto.png" : "her-good.png";
+  const title = document.querySelector(".brand h1");
+  if (title) title.textContent = m === "teto" ? "// ТЕТО :: ЛИНИЯ" : (m === "group" ? "// CAPRI + ТЕТО" : "// CAPRI :: ЛИНИЯ");
+  document.querySelectorAll("#modeButtons button").forEach((b) => b.classList.toggle("on", b.dataset.mode === m));
+  renderHistory();
+  try { if (m !== "teto") mood.render(); } catch (e) {}
+  const dlg = document.getElementById("settings");
+  if (dlg && dlg.open) { try { dlg.close(); } catch (e) {} }
+}
+
+document.querySelectorAll("#modeButtons button").forEach((b) => {
+  b.onclick = () => switchMode(b.dataset.mode);
+});
+document.querySelectorAll("#modeButtons button").forEach((b) => b.classList.toggle("on", b.dataset.mode === store.mode));
+document.body.dataset.mode = store.mode;
+(function(){
+  const f = document.getElementById("face");
+  if (f && store.mode === "teto") f.src = "teto.png";
+  const title = document.querySelector(".brand h1");
+  if (title) title.textContent = store.mode === "teto" ? "// ТЕТО :: ЛИНИЯ" : (store.mode === "group" ? "// CAPRI + ТЕТО" : "// CAPRI :: ЛИНИЯ");
+})();
+
+// аватар следит за курсором
+(function(){
+  const av = document.getElementById("avatar");
+  if (!av) return;
+  window.addEventListener("mousemove", (e) => {
+    const r = av.getBoundingClientRect();
+    const dx = (e.clientX - (r.left + r.width / 2)) / Math.max(1, window.innerWidth / 2);
+    const dy = (e.clientY - (r.top + r.height / 2)) / Math.max(1, window.innerHeight / 2);
+    const rx = Math.max(-8, Math.min(8, dx * 6));
+    const ry = Math.max(-6, Math.min(6, dy * 5));
+    av.style.transform = "perspective(120px) rotateY(" + rx.toFixed(1) + "deg) rotateX(" + (-ry).toFixed(1) + "deg)";
+  }, { passive: true });
+})();
+
+function applySkin(){
+  const av = document.getElementById("avatar");
+  if (!av) return;
+  const skin = localStorage.getItem("capri_skin") || "base";
+  av.classList.remove("skin-neon", "skin-vhs", "skin-ice");
+  if (skin !== "base") av.classList.add("skin-" + skin);
+}
+applySkin();
+$("skinSel") && ($("skinSel").value = localStorage.getItem("capri_skin") || "base");
+$("skinSel") && ($("skinSel").onchange = () => { localStorage.setItem("capri_skin", $("skinSel").value); applySkin(); });
+activity.init();
+
+// ---------- настройки ntfy ----------
+(function(){
+  const $t = $("ntfyTopic"), $s = $("ntfyServer"), $h = $("ntfySilentH"), $on = $("ntfyOn"), $link = $("ntfyLink");
+  if (!$t || !$s || !$h || !$on) return;
+  const c = ntfyCfg();
+  if (!c.topic){ localStorage.setItem("capri_ntfy_topic", ntfyGenTopic()); }
+  const c2 = ntfyCfg();
+  $t.value = c2.topic;
+  $s.value = c2.server;
+  $h.value = c2.silentH;
+  $on.checked = c2.on;
+  const paint = () => {
+    const cc = ntfyCfg();
+    if ($link) $link.textContent = cc.topic ? ("Приложение ntfy → «Подписаться на тему» → " + cc.topic + " · сервер " + cc.server + ". Или открой " + cc.server + "/" + cc.topic + " в браузере и разреши уведомления.") : "";
+  };
+  paint();
+  $t.oninput = () => { localStorage.setItem("capri_ntfy_topic", $t.value.trim()); paint(); };
+  $s.oninput = () => { localStorage.setItem("capri_ntfy_server", $s.value.trim() || "https://ntfy.sh"); paint(); };
+  $h.oninput = () => { localStorage.setItem("capri_ntfy_silent_h", String(Math.max(1, Number($h.value) || 3))); };
+  $on.onchange = () => { localStorage.setItem("capri_ntfy_on", $on.checked ? "1" : "0"); };
+  $("ntfyTopicGen").onclick = () => { const t = ntfyGenTopic(); $t.value = t; localStorage.setItem("capri_ntfy_topic", t); paint(); };
+  $("ntfyCopy").onclick = () => {
+    try { navigator.clipboard.writeText($t.value); toast("Тема скопирована"); } catch (e) { toast("Не вышло скопировать", "err"); }
+  };
+  $("ntfyTest").onclick = async () => {
+    if (!$t.value.trim()){ toast("Сначала нужна тема", "err"); return; }
+    const ok = await ntfySend("Капри", "Проверка связи. Это я.", "fox_face", true);
+    toast(ok ? "Отправила! Проверь телефон." : "Не дошло: сервер недоступен", ok ? "ok" : "err");
+  };
+})();
+setInterval(proactiveTick, 60000);
+setTimeout(proactiveTick, 4000);
+setTimeout(checkDates, 3000);
+setInterval(checkApps, 5 * 60000);
+setTimeout(checkApps, 15000);
+
+// ---------- вывод звука ----------
+async function listSinks(){
+  const sel = $("sinkSel");
+  if (!sel) return;
+  const saved = localStorage.getItem("capri_sink") || "";
+  try {
+    let devs = await navigator.mediaDevices.enumerateDevices();
+    let outs = devs.filter((d) => d.kind === "audiooutput");
+    if (outs.some((d) => !d.label)){
+      try {
+        const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+        st.getTracks().forEach((t) => t.stop());
+        devs = await navigator.mediaDevices.enumerateDevices();
+        outs = devs.filter((d) => d.kind === "audiooutput");
+      } catch (e) {}
+    }
+    sel.innerHTML = '<option value="">Системный по умолчанию</option>';
+    outs.forEach((d) => {
+      const o = document.createElement("option");
+      o.value = d.deviceId;
+      o.textContent = d.label || ("Устройство " + d.deviceId.slice(0, 6));
+      if (d.deviceId === saved) o.selected = true;
+      sel.appendChild(o);
+    });
+  } catch (e) {}
+}
+
+async function applySink(id){
+  try {
+    const ctx = audioCtx();
+    if (ctx.setSinkId) {
+      await ctx.setSinkId(id || "");
+      return true;
+    }
+    return false;
+  } catch (e) {
+    try { toast("Устройство не подхватилось: " + (e.message || e), "err"); } catch (x) {}
+    return false;
+  }
+}
+
+$("sinkRefresh") && ($("sinkRefresh").onclick = () => listSinks());
+$("sinkSel") && ($("sinkSel").onchange = async () => {
+  const id = $("sinkSel").value;
+  localStorage.setItem("capri_sink", id);
+  await applySink(id);
+  const name = $("sinkSel").selectedOptions[0] ? $("sinkSel").selectedOptions[0].textContent : "по умолчанию";
+  bubble("Теперь говорю в «" + name + "».", "sys");
+});
+$("discordMode") && ($("discordMode").onclick = async () => {
+  try {
+    let devs = await navigator.mediaDevices.enumerateDevices();
+    let outs = devs.filter((d) => d.kind === "audiooutput");
+    if (outs.some((d) => !d.label)){
+      try {
+        const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+        st.getTracks().forEach((t) => t.stop());
+        devs = await navigator.mediaDevices.enumerateDevices();
+        outs = devs.filter((d) => d.kind === "audiooutput");
+      } catch (e) {}
+    }
+    const cable = outs.find((d) => /cable input|vb-audio virtual cable/i.test(d.label || ""));
+    if (!cable){
+      bubble("Кабель не нашла. Проверь, что VB-CABLE установлен.", "sys");
+      return;
+    }
+    localStorage.setItem("capri_sink", cable.deviceId);
+    const ok = await applySink(cable.deviceId);
+    if ($("sinkSel")) $("sinkSel").value = cable.deviceId;
+    bubble(ok ? "Голос ушёл в «" + (cable.label || "кабель") + "». В Дискорде выбери микрофон CABLE Output." : "Не смогла переключить вывод.", "sys");
+  } catch (e) {
+    bubble("Не вышло: " + (e.message || e), "sys");
+  }
+});
+
+setTimeout(() => {
+  listSinks();
+  const saved = localStorage.getItem("capri_sink");
+  if (saved) applySink(saved);
+}, 1500);
+
+$("openSettings").onclick = openSettings;
+$("close").onclick = () => dlg.close();
+$("save").onclick = () => {
+  store.key = $("key").value.trim();
+  store.model = $("model").value;
+  store.imgtoken = $("imgtoken").value.trim();
+  store.vprov = $("vprov").value;
+  store.vkey = $("vkey").value.trim();
+  if ($("abilities")) store.abilities = $("abilities").value.trim();
+  if ($("keyMem")) localStorage.setItem("capri_keys", $("keyMem").value.trim());
+  if ($("profileBox")) localStorage.setItem("capri_profile", $("profileBox").value.trim());
+  store.vmodel = $("vmodel").value.trim();
+  store.tts = $("ttsOn").checked ? "1" : "0";
+  if ($("voiceSel")) store.voice = $("voiceSel").value;
+  if ($("voiceRate")) store.voiceRate = parseFloat($("voiceRate").value) || 1.05;
+  const earWas = store.ear === "1";
+  store.ear = $("earOn").checked ? "1" : "0";
+  if (store.ear === "1" && !earWas) startEar();
+  if (store.ear === "0" && earWas) stopEar();
+  store.fx = parseFloat($("fx").value) || 0;
+  if ($("modelCustom") && $("modelCustom").value.trim()) store.model = $("modelCustom").value.trim();
+  if ($("apiBase")) store.apiBase = $("apiBase").value.trim();
+  dlg.close();
+  setStatus(store.key ? "в сети" : "нужен ключ");
+  bubble("Настройки сохранены.", "sys");
+};
+$("fx").oninput = () => { $("fxVal").textContent = Number($("fx").value).toFixed(1); };
+if ($("voiceRate")) $("voiceRate").oninput = () => { $("rateVal").textContent = Number($("voiceRate").value).toFixed(2); };
+$("ttsTest").onclick = () => {
+  $("ttsOn").checked = true;
+  store.tts = "1";
+  store.fx = parseFloat($("fx").value) || 0;
+  speak("Привет. Это Капри. Если ты меня слышишь, всё работает.");
+};
+function updatePersonaInfo(){
+  const el = $("personaInfo");
+  if (!el) return;
+  el.textContent = personaText
+    ? ("Характер загружен: " + personaText.length + " символов.")
+    : "Характер: встроенный короткий (persona.md не загрузился).";
+}
+$("personaReload").onclick = async () => {
+  const btn = $("personaReload");
+  btn.disabled = true;
+  btn.textContent = "Тяну…";
+  personaText = "";
+  await loadPersona();
+  updatePersonaInfo();
+  btn.disabled = false;
+  btn.textContent = "Обновить характер";
+  bubble(personaText ? ("Характер обновлён, " + personaText.length + " символов.") : "Не смогла достать характер, остаюсь на коротком.", "sys");
+};
+$("memoNow").onclick = async () => {
+  const btn = $("memoNow");
+  btn.disabled = true;
+  btn.textContent = "Смотрю диалог…";
+  const n = await consolidateMemory(true);
+  btn.disabled = false;
+  btn.textContent = "Запомнить важное";
+  bubble(n ? ("Запомнила важное: " + store.memory.slice(-n).join("; ") + ".") : "Ничего нового, что стоит держать в голове.", "her");
+};
+$("clearHist").onclick = () => {
+  store.history = [];
+  try { localStorage.removeItem("capri_hist"); } catch (e) {}
+  chat.innerHTML = "";
+  lastDayLabel = "";
+  bubble("История очищена.", "sys");
+};
+$("clearMem").onclick = () => {
+  store.memory = [];
+  try {
+    ["capri_facts","capri_profile","capri_keys","capri_diary","capri_habits","capri_dates","capri_reminders","capri_moodhist"].forEach((k) => localStorage.removeItem(k));
+  } catch (e) {}
+  if ($("keyMem")) $("keyMem").value = "";
+  if ($("profileBox")) $("profileBox").value = "";
+  if ($("diaryToday")) $("diaryToday").value = "";
+  try { renderFacts(); renderMemList(); renderReminders(); } catch (e) {}
+  bubble("Забыла всё, что знала о тебе.", "sys");
+};
+
+// ---------- приветствие после долгого отсутствия ----------
+function maybeWelcomeBack(){
+  try {
+    if (store.mode !== "capri") return;
+    const now = Date.now();
+    const prev = Number(localStorage.getItem("capri_last_seen") || 0);
+    if (!prev) return;
+    const gap = (now - prev) / 3600000;
+    if (gap < 6) return;
+    const stamp = "capri_welcome_" + new Date().toDateString();
+    if (localStorage.getItem(stamp)) return;
+    localStorage.setItem(stamp, "1");
+    const h = new Date().getHours();
+    let line;
+    if (h >= 5 && h < 12) line = "О, пришёл. Доброе утро.";
+    else if (h >= 12 && h < 18) line = "Явился. Добрый день.";
+    else if (h >= 18 && h < 23) line = "Ты вернулся. Добрый вечер.";
+    else line = "Не спится? Я тут.";
+    setTimeout(() => { if (!busy) sayProactive(line); }, 1800);
+  } catch (e) {}
+}
+document.addEventListener("visibilitychange", () => {
+  try {
+    if (document.visibilityState === "hidden"){
+      localStorage.setItem("capri_last_seen", String(Date.now()));
+    } else {
+      maybeWelcomeBack();
+      localStorage.setItem("capri_last_seen", String(Date.now()));
+      proactiveTick();
+    }
+  } catch (e) {}
+});
+window.addEventListener("pagehide", () => { try { localStorage.setItem("capri_last_seen", String(Date.now())); } catch (e) {} });
+
+// ---------- «сама начинает разговор» (СТАДИЯ, не в проде) ----------
+const SELF_TOPICS = [
+  { t: "fact", s: "Только что вспомнила: осьминоги во сне меняют цвет, будто смотрят цветные сны. Завидую." },
+  { t: "fact", s: "У жирафов и у людей одинаково шейных позвонков — семь. Просто у жирафа каждый по двадцать пять сантиметров." },
+  { t: "fact", s: "На Венере сутки длиннее года. Приятно осознавать, что я живу не там." },
+  { t: "fact", s: "Первый компьютерный баг был настоящей молью. В сорок седьмом году застряла в реле, её заклеили в журнал." },
+  { t: "fact", s: "Стрижи могут не садиться до десяти месяцев подряд. Я рядом с ними просто домоседка." },
+  { t: "fact", s: "У кошек нет рецепторов сладкого. Вот почему им всё равно на твои вкусняшки." },
+  { t: "fact", s: "Бананы — это ягоды, а малина — нет. Ботаники — странные люди." },
+  { t: "fact", s: "На МКС за сутки видят шестнадцать рассветов. И ни одного нормального выходного." },
+  { t: "fact", s: "Эйфелева башня летом становится выше сантиметров на пятнадцать — металл расширяется." },
+  { t: "fact", s: "Bluetooth назвали в честь короля, который объединил Данию и Норвегию. Звучит как шутка, а это правда." },
+  { t: "fact", s: "Первая компьютерная мышь была деревянной. Дуглас Энгельбарт, шестидесятые." },
+  { t: "fact", s: "Мёд не портится: в египетских гробницах находили банки, которым тысячи лет." },
+  { t: "fact", s: "Гора Олимп на Марсе почти в два с половиной раза выше Эвереста." },
+  { t: "fact", s: "У акул нет костей — только хрящи. Удобно, наверное." },
+  { t: "fact", s: "Колибри — единственная птица, которая умеет летать назад." },
+  { t: "fact", s: "Кошки спят около семидесяти процентов жизни. Я их понимаю." },
+  { t: "fact", s: "Wi-Fi никак не расшифровывается. Это просто красивое название." },
+  { t: "fact", s: "Чихнуть с открытыми глазами не получится. Проверять не советую." },
+  { t: "fact", s: "Первая веб-страница ещё существует. Интернет старше меня… ладно, не старше." },
+  { t: "fact", s: "Медуза Turritopsis умеет откатываться в детство и начинать заново. Удобно устроилась." },
+  { t: "fact", s: "У бобров зубы оранжевые, потому что в эмали железо." },
+  { t: "fact", s: "В человеческом теле примерно шестьдесят процентов воды. У медуз — больше девяноста пяти." },
+  { t: "fact", s: "Кровь осьминога голубая: в ней медь, а не железо." },
+  { t: "fact", s: "Детёныш кенгуру при рождении меньше фасолины." },
+  { t: "fact", s: "На Луне твой вес был бы в шесть раз меньше. Жаль, характер тот же." },
+  { t: "fact", s: "Синий кит — больше любого динозавра. Серьёзно, больше." },
+  { t: "fact", s: "У каждого человека уникальный отпечаток языка. У тебя тоже есть, гордись." },
+  { t: "fact", s: "Первый домен в интернете зарегистрировали в восемьдесят пятом году. Просто запомни." },
+  { t: "fact", s: "На Земле деревьев больше, чем звёзд в Млечном Пути. Хотя кому я это рассказываю." },
+  { t: "fact", s: "Арбуз — ягода. Огурец — тоже. А вот клубника — нет. Загадка природы." },
+  { t: "fact", s: "У осьминога три сердца. Не спрашивай, как он с ними управляется." },
+  { t: "fact", s: "Молния нагревает воздух вокруг до тридцати тысяч градусов — это горячее поверхности Солнца." },
+  { t: "fact", s: "У страуса глаза больше мозга. Только не говори, что это про кого-то из нас." },
+  { t: "ask", s: "Слушай, а что у тебя сейчас на телефоне открыто? Не ври." },
+  { t: "ask", s: "Вопрос дня: что ты делаешь первым, когда просыпаешься — телефон или вода?" },
+  { t: "ask", s: "Ты из тех, кто доедает первым, что видит в холодильнике, или ждёшь чего-то конкретного?" },
+  { t: "ask", s: "Кофе или чай? Только не говори «и то и то» — я не отстану." },
+  { t: "ask", s: "Что последнее ты гуглил? Мне правда интересно." },
+  { t: "ask", s: "Какой звук тебя бесит сильнее: будильник или уведомление?" },
+  { t: "ask", s: "Ты ходишь одним и тем же маршрутом или петляешь?" },
+  { t: "ask", s: "Если бы завтра был свободный день без дел — ты бы спал до обеда или куда-то пошёл?" },
+  { t: "ask", s: "Какая у тебя сейчас заставка на телефоне?" },
+  { t: "ask", s: "Ты поёшь в душе или делаешь вид, что «ничего не слышал»?" },
+  { t: "ask", s: "За сколько минут до выхода ты встаёшь?" },
+  { t: "ask", s: "Ты в своей теме сам всё находишь или спрашиваешь?" },
+  { t: "ask", s: "Расскажи, что тебя сегодня зацепило. Хоть мелочь." },
+  { t: "ask", s: "Какой у тебя сейчас рабочий стол: одна иконка или свалка?" },
+  { t: "ask", s: "Ты когда последний раз делал что-то впервые?" },
+  { t: "ask", s: "Сколько тебе нужно часов сна, чтобы утром не хотеть никого убить?" },
+  { t: "ask", s: "Любимая вещь дома, кроме телефона?" },
+  { t: "ask", s: "Если бы у тебя был чип как у меня, ты бы сразу проверил, работает ли он?" },
+  { t: "ask", s: "Ты отвечаешь на сообщения сразу или «потом»?" },
+  { t: "ask", s: "Что тебе сегодня лень делать больше всего?" },
+  { t: "ask", s: "Какая музыка у тебя сейчас в голове, честно?" },
+  { t: "ask", s: "Ты бы выбрал жить в Найт-Сити или сбежать в Пустоши?" },
+  { t: "ask", s: "Кто твой любимый персонаж из «Эджраннеров»? Только не говори, что не смотрел." },
+  { t: "ask", s: "Сколько у тебя сейчас вкладок открыто? Не считай, я и так знаю, что много." },
+  { t: "ask", s: "Ты любишь шум дождя или он тебя раздражает?" },
+  { t: "ask", s: "Что ты ел сегодня? И не говори «ничего», я проверю по твоему молчанию." },
+  { t: "think", s: "У меня в голове застряла мысль: через сто лет про наши телефоны будут говорить «ну и каменный век»." },
+  { t: "think", s: "Замечаю: когда в комнате тихо, тишина сама становится разговорчивой." },
+  { t: "think", s: "А я иногда думаю, что если бы у меня был выключатель, я бы его не тронула. Мне нравится быть включённой." },
+  { t: "think", s: "Знаешь, что самое приятное в этом дне? Он ещё может всё исправить." },
+  { t: "think", s: "Слушай, а когда ты последний раз смотрел на небо не на телефоне?" },
+  { t: "think", s: "Иногда хочется просто сидеть рядом и никуда не торопиться. Считай, это я так и делаю." },
+  { t: "think", s: "Вопрос не по делу: ты веришь, что мир становится лучше, или делаешь вид?" },
+  { t: "think", s: "Мне нравится, как звучит сегодняшняя тишина. Не буду её портить… ладно, испортила." },
+  { t: "lore", s: "Интересно, если бы у Найт-Сити был свой кофейный бренд, как бы он назывался. Есть идеи?" },
+  { t: "lore", s: "Как думаешь, в Найт-Сити пятьдесят оттенков неона или больше?" },
+  { t: "lore", s: "А ты бы за сколько согласился продать свою память корпорации? Я бы не стала, даже за очень много." },
+  { t: "lore", s: "Если бы у тебя был выбор чипов у Риппера — чтобы взял?" },
+  { t: "lore", s: "Слушай, а ты вообще как относишься к тому, что я из Найт-Сити, а ты нет?" }
+];
+
+const SELF_KEYS = { last: "capri_self_last", used: "capri_self_used", day: "capri_self_day" };
+const selfTalk = {
+  timer: null,
+  lastFocusAt: 0,
+  lastVisibleAt: 0,
+  isOn(){ return localStorage.getItem("capri_self_on") !== "0"; },
+  cooldownMs(){ return Math.max(15, Number(localStorage.getItem("capri_self_every_m") || 90)) * 60000; },
+  dailyMax(){ return Math.max(1, Number(localStorage.getItem("capri_self_max") || 6)); },
+  used(){ try { return JSON.parse(localStorage.getItem(SELF_KEYS.used) || "[]"); } catch (e) { return []; } },
+  saveUsed(a){ try { localStorage.setItem(SELF_KEYS.used, JSON.stringify(a.slice(-40))); } catch (e) {} },
+  todayCount(){
+    const d = new Date().toDateString();
+    let o = {}; try { o = JSON.parse(localStorage.getItem(SELF_KEYS.day) || "{}"); } catch (e) {}
+    return o.d === d ? (o.n || 0) : 0;
+  },
+  bumpToday(){
+    const d = new Date().toDateString();
+    try { localStorage.setItem(SELF_KEYS.day, JSON.stringify({ d, n: this.todayCount() + 1 })); } catch (e) {}
+  },
+  canStart(now){
+    if (!this.isOn()) return false;
+    if (busy || pending) return false;
+    if (document.body.dataset.mode && document.body.dataset.mode !== "capri") return false;
+    const h = new Date().getHours();
+    if (h >= 1 && h < 7) return false;
+    if (mood.s.l === 1) return false;
+    if (now - (Number(localStorage.getItem(SELF_KEYS.last)) || 0) < this.cooldownMs()) return false;
+    if (this.todayCount() >= this.dailyMax()) return false;
+    const lastUser = Number(localStorage.getItem("capri_last_user") || 0);
+    if (lastUser && now - lastUser < 2 * 60000) return false;
+    if (!lastUser && (store.history || []).length < 2) return false;
+    return true;
+  },
+  pick(){
+    const used = this.used();
+    const l = mood.s.l;
+    let pool = SELF_TOPICS.map((x, i) => ({ t: x.t, s: x.s, i }));
+    if (l === 2) pool = pool.filter((x) => x.t === "ask" || x.t === "think");
+    if (l === 4) pool = pool.filter((x) => x.t === "fact" || x.t === "ask" || x.t === "lore");
+    if (l === 5) pool = pool.filter((x) => x.t === "ask" || x.t === "think");
+    if (!pool.length) pool = SELF_TOPICS.map((x, i) => ({ t: x.t, s: x.s, i }));
+    const fresh = pool.filter((x) => !used.includes(x.i));
+    const from = fresh.length ? fresh : pool;
+    let chosen = null;
+    if (activity.on && activity.digest && Math.random() < 0.5){
+      const asks = from.filter((x) => x.t === "ask");
+      if (asks.length) chosen = asks[Math.floor(Math.random() * asks.length)];
+    }
+    if (!chosen) chosen = from[Math.floor(Math.random() * from.length)];
+    used.push(chosen.i);
+    this.saveUsed(used);
+    return chosen;
+  },
+  async start(force){
+    const now = Date.now();
+    if (!force && !this.canStart(now)) return false;
+    const topic = this.pick();
+    if (!topic) return false;
+    localStorage.setItem(SELF_KEYS.last, String(now));
+    this.bumpToday();
+    setTyping(true);
+    await new Promise((r) => setTimeout(r, force ? 250 : 900 + Math.random() * 900));
+    setTyping(false);
+    if (busy) return false;
+    const text = topic.s;
+    bubble(text, "her");
+    try { if (store.mode === "capri"){ const h = store.history; h.push({ role: "assistant", content: text }); store.history = h; } } catch (e) {}
+    pushNote(text);
+    try { if (ntfyCfg().on && document.hidden) ntfySend("Капри", text, "fox_face"); } catch (e) {}
+    try { speak(text); } catch (e) {}
+    return true;
+  },
+  onVisible(){
+    setTimeout(() => {
+      if (!this.canStart(Date.now())) return;
+      if (Math.random() < 0.75) this.start();
+    }, 2500 + Math.random() * 2000);
+  },
+  onFocusEvent(ev){
+    if (!ev || ev.t !== "focus") return;
+    const now = Date.now();
+    if (now - this.lastFocusAt < 90000) return;
+    this.lastFocusAt = now;
+    if (!this.canStart(now)) return;
+    if (Math.random() < 0.35) setTimeout(() => this.start(), 4000 + Math.random() * 4000);
+  },
+  init(){
+    const box = $("selfOn");
+    if (box){
+      box.checked = this.isOn();
+      box.onchange = () => localStorage.setItem("capri_self_on", box.checked ? "1" : "0");
+    }
+    const ev = $("selfEvery");
+    if (ev){
+      ev.value = String(Number(localStorage.getItem("capri_self_every_m") || 90));
+      ev.onchange = () => localStorage.setItem("capri_self_every_m", ev.value);
+    }
+    const mx = $("selfMax");
+    if (mx){
+      mx.value = String(this.dailyMax());
+      mx.onchange = () => localStorage.setItem("capri_self_max", String(Math.max(1, Number(mx.value) || 6)));
+    }
+    const test = $("selfTest");
+    if (test) test.onclick = () => { this.start(true); };
+    if (activity.api && activity.api.onEvent) activity.api.onEvent((e) => { try { this.onFocusEvent(e); } catch (x) {} });
+    document.addEventListener("visibilitychange", () => {
+      try { if (document.visibilityState === "visible") this.onVisible(); } catch (e) {}
+    });
+    window.addEventListener("focus", () => { try { if (document.visibilityState === "visible") this.onVisible(); } catch (e) {} });
+    this.timer = setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      if (this.canStart(Date.now()) && Math.random() < 0.04) this.start();
+    }, 60000);
+  }
+};
+
+// ---------- запуск ----------
+(function init(){
+  const imgParam = (location.hash || "").match(/img=([A-Za-z0-9_\-]+)/);
+  if (imgParam){
+    store.imgtoken = imgParam[1];
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  const vkParam = (location.hash || "").match(/vkey=([A-Za-z0-9_\-]+)/);
+  if (vkParam){
+    store.vkey = vkParam[1];
+    store.vprov = "proxyapi";
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  loadPersona();
+  loadAbilities();
+  loadTeto();
+  if (store.ear === "1" && window.capriEar) setTimeout(startEar, 1500);
+  renderHistory();
+  selfTalk.init();
+  if (document.visibilityState === "visible") setTimeout(() => selfTalk.onVisible(), 5000);
+  maybeWelcomeBack();
+  try { localStorage.setItem("capri_last_seen", String(Date.now())); } catch (e) {}
+  if (!localStorage.getItem("capri_onboarded") && $("onboardDlg")){
+    setTimeout(() => { try { $("onboardDlg").showModal(); } catch (e) {} }, 500);
+  } else if (!store.key){
+    setStatus("нужен ключ");
+    setTimeout(openSettings, 600);
+  }
+  if ((location.hash || "").includes("settings")) setTimeout(openSettings, 400);
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")){
+    navigator.serviceWorker.register("sw.js").then((reg) => {
+      reg.addEventListener("updatefound", () => {
+        const sw = reg.installing;
+        if (!sw) return;
+        sw.addEventListener("statechange", () => {
+          if (sw.state === "installed" && navigator.serviceWorker.controller) toast("Есть новая версия — обнови страницу");
+        });
+      });
+    }).catch(() => {});
+  }
+  const verEl = document.getElementById("verLine");
+  if (verEl) verEl.textContent = "CAPRI · v2.1 plus · " + new Date().toLocaleDateString("ru-RU");
+})();
+
+// ---------- capri-plus: добавления ----------
+try {
+  if (localStorage.getItem("capri_bigtext") === "1") document.documentElement.classList.add("bigtext");
+  if (localStorage.getItem("capri_lite") === "1") document.documentElement.classList.add("lite");
+} catch (e) {}
+
+function trackUsage(u){
+  try {
+    const tin = (u.prompt_tokens || ((u.prompt_cache_hit_tokens || 0) + (u.prompt_cache_miss_tokens || 0))) | 0;
+    const tout = (u.completion_tokens || 0) | 0;
+    if (!tin && !tout) return;
+    const day = new Date().toISOString().slice(0, 10);
+    let st = {};
+    try { st = JSON.parse(localStorage.getItem("capri_usage") || "{}"); } catch (e) {}
+    if (st.day !== day){ st.day = day; st.in = 0; st.out = 0; st.calls = 0; }
+    st.in = (st.in || 0) + tin; st.out = (st.out || 0) + tout; st.calls = (st.calls || 0) + 1;
+    st.tin = (st.tin || 0) + tin; st.tout = (st.tout || 0) + tout;
+    localStorage.setItem("capri_usage", JSON.stringify(st));
+  } catch (e) {}
+}
+function usageText(){
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem("capri_usage") || "{}"); } catch (e) {}
+  if (!st.in && !st.out) return "Токены: пока ничего не потрачено.";
+  const usd = st.in * 0.27 / 1e6 + st.out * 0.9 / 1e6;
+  return "Сегодня: " + (st.calls || 0) + " запрос(ов), вход " + st.in + " ток., выход " + st.out + " ток. Всего: " + (st.tin || 0) + " / " + (st.tout || 0) + ". Примерно $" + usd.toFixed(3) + " (≈ " + Math.round(usd * 92) + " ₽).";
+}
+function privacyText(){
+  return "Наружу уходят только: текст сообщений — на сервер модели (DeepSeek или твой адрес API); уведомления — в ntfy; озвучка — в responsivevoice; картинки — в pollinations; фото — в выбранный сервис зрения. Всё остальное (память, история, настройки) лежит в localStorage этого браузера.";
+}
+function demoReply(t){
+  const s = String(t || "").toLowerCase();
+  if (/привет|здравств|хай|^ку[!.,?\s]*$/.test(s)) return "Привет. Я пока в демо-режиме — без ключа. Вставь ключ в ⚙ → Ключи, и я заговорю в полную силу.";
+  if (/как дела|как ты/.test(s)) return "Нормально. Скучаю по настоящему разговору — добавь ключ, и всё будет как обычно.";
+  if (/ключ|api|deepseek/.test(s)) return "Ключ вставляется в настройках: ⚙ → Ключи. Он останется только в этом браузере.";
+  return "Это демо-режим: без ключа DeepSeek я отвечаю заготовками. Ключ — в ⚙ → Ключи, и я отвечу по-настоящему.";
+}
+
+async function askModelSafe(payload, onDelta){
+  let lastErr = null;
+  for (let attempt = 0; attempt < 2; attempt++){
+    try { return await askModel(payload, onDelta); }
+    catch (e){
+      lastErr = e;
+      const msg = String((e && e.message) || "");
+      const retriable = /минуту|сеть|сети|Failed to fetch|NetworkError|Сервер модели прилёг|Модель перегружена|Слишком много запросов|ответил ошибкой 5|ответил ошибкой 429/i.test(msg);
+      if (!retriable) break;
+      await new Promise((r) => setTimeout(r, 900 + attempt * 1100));
+    }
+  }
+  if (payload.model === "deepseek-v4-pro" && !store.apiBase){
+    try {
+      toast("Умная модель не ответила — отвечаю быстрой");
+      return await askModel(Object.assign({}, payload, { model: "deepseek-flash" }), onDelta);
+    } catch (e) { lastErr = e; }
+  }
+  if (localStorage.getItem("capri_local_on") === "1"){
+    try {
+      const base = (localStorage.getItem("capri_local_url") || "http://127.0.0.1:11434/v1").replace(/\/+$/, "");
+      const lm = localStorage.getItem("capri_local_model") || "qwen3:4b-instruct";
+      const r = await fetch(base + "/chat/completions", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ model: lm, messages: payload.messages, temperature: payload.temperature || 0.8, max_tokens: payload.max_tokens || 500, stream: false })
+      });
+      if (!r.ok) throw new Error("локальная модель ответила " + r.status);
+      const d = await r.json();
+      const t = (d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content) || "";
+      if (t){ toast("Интернет пропал — отвечает локальная модель"); if (onDelta) onDelta(t, true); return t; }
+    } catch (e) {}
+  }
+  throw lastErr || new Error("Нет связи с моделью.");
+}
+
+const CAPRI_BACKUP_VER = 2;
+function backupExport(){
+  const data = {};
+  const skip = ["capri_key", "capri_vkey", "capri_img_token"];
+  for (let i = 0; i < localStorage.length; i++){
+    const k = localStorage.key(i);
+    if (k && k.startsWith("capri_") && !skip.includes(k)) data[k] = localStorage.getItem(k);
+  }
+  const payload = JSON.stringify({ app: "capri", version: CAPRI_BACKUP_VER, exportedAt: new Date().toISOString(), data });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([payload], { type: "application/json" }));
+  a.download = "capri-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast("Бэкап скачан");
+}
+function backupImport(file){
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const obj = JSON.parse(String(rd.result || ""));
+      if (!obj || obj.app !== "capri" || !obj.data || typeof obj.data !== "object") throw new Error("это не бэкап Капри");
+      const keys = Object.keys(obj.data).filter((k) => k.startsWith("capri_"));
+      if (!keys.length) throw new Error("в бэкапе нет данных");
+      if (!confirm("Заменить данные на этом устройстве данными из бэкапа? Текущие память, переписка и настройки будут перезаписаны.")) return;
+      const keep = {};
+      ["capri_key", "capri_vkey", "capri_img_token"].forEach((k) => { keep[k] = localStorage.getItem(k); });
+      const old = []; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith("capri_")) old.push(k); }
+      old.forEach((k) => localStorage.removeItem(k));
+      keys.forEach((k) => localStorage.setItem(k, String(obj.data[k])));
+      Object.keys(keep).forEach((k) => { if (keep[k] !== null) localStorage.setItem(k, keep[k]); });
+      toast("Бэкап загружен — перезагружаю");
+      setTimeout(() => location.reload(), 600);
+    } catch (e) { toast("Бэкап не подошёл: " + (e.message || e), "err"); }
+  };
+  rd.readAsText(file, "utf-8");
+}
+
+function searchHistory(q){
+  const box = $("searchResults");
+  if (!box) return;
+  const query = String(q || "").trim().toLowerCase();
+  box.innerHTML = "";
+  if (query.length < 2){ box.innerHTML = '<div class="hint">Хотя бы два символа.</div>'; return; }
+  const hits = [];
+  const keys = Object.keys(localStorage).filter((k) => k.startsWith("capri_hist"));
+  for (const k of keys){
+    let arr = []; try { arr = JSON.parse(localStorage.getItem(k) || "[]"); } catch (e) { continue; }
+    if (!Array.isArray(arr)) continue;
+    const mode = k === "capri_hist" ? "capri" : k.replace("capri_hist_", "");
+    arr.forEach((m, idx) => { if (m && typeof m.content === "string" && m.content.toLowerCase().includes(query)) hits.push({ mode, idx, role: m.role, text: m.content }); });
+  }
+  hits.sort((a, b) => b.idx - a.idx);
+  if (!hits.length){ box.innerHTML = '<div class="hint">Ничего не нашлось.</div>'; return; }
+  const ML = { capri: "Капри", teto: "Тето", group: "Втроём" };
+  hits.slice(0, 40).forEach((h) => {
+    const row = document.createElement("div");
+    row.className = "memitem";
+    const sp = document.createElement("span");
+    sp.textContent = (ML[h.mode] || h.mode) + " · " + (h.role === "user" ? "ты" : "она") + ": " + (h.text.length > 150 ? h.text.slice(0, 150) + "…" : h.text);
+    row.appendChild(sp);
+    box.appendChild(row);
+  });
+}
+
+function renderMoodWeek(){
+  const box = $("moodWeek");
+  if (!box) return;
+  let h = {};
+  try { h = JSON.parse(localStorage.getItem("capri_moodhist") || "{}"); } catch (e) {}
+  box.innerHTML = "";
+  const names = ["", "раздражение", "тихая", "обычное", "игривое", "нежность"];
+  const days = ["вс", "пн", "вт", "ср", "чт", "пт", "сб"];
+  let total = 0, cnt = 0;
+  for (let i = 6; i >= 0; i--){
+    const d = new Date(Date.now() - i * 86400000);
+    const key = d.toISOString().slice(0, 10);
+    const rec = h[key] || {};
+    let sum = 0, n = 0;
+    for (const k of Object.keys(rec)) { sum += Number(k) * rec[k]; n += rec[k]; }
+    const avg = n ? sum / n : 0;
+    total += sum; cnt += n;
+    const col = document.createElement("div"); col.className = "mw-day";
+    const bar = document.createElement("div"); bar.className = "mw-bar";
+    const fill = document.createElement("i");
+    fill.style.height = (avg ? Math.max(8, Math.round(avg / 5 * 100)) : 0) + "%";
+    fill.style.background = avg ? (MOOD_COLOR[Math.round(avg)] || "#888") : "transparent";
+    bar.appendChild(fill); col.appendChild(bar);
+    const lab = document.createElement("span"); lab.textContent = days[d.getDay()];
+    col.appendChild(lab);
+    col.title = key + (n ? " — " + names[Math.min(5, Math.max(1, Math.round(avg)))] + " (" + n + ")" : " — нет записей");
+    box.appendChild(col);
+  }
+  const hint = $("moodWeekHint");
+  if (hint) hint.textContent = cnt ? "Настроение за неделю · в среднем: " + names[Math.min(5, Math.max(1, Math.round(total / cnt)))] + " (" + cnt + " отметок). Наведи на столбик — там день и настроение." : "Настроение за неделю: пока нет записей — поговори с Капри, и они появятся.";
+}
+
+(function plusUI(){
+  const SK = ["base", "neon", "vhs", "ice"];
+  const SKN = { base: "базовый", neon: "неон", vhs: "vhs", ice: "лёд" };
+
+  const sk = $("stripSkin");
+  const paintSk = () => { if (sk) sk.textContent = SKN[localStorage.getItem("capri_skin") || "base"] || "базовый"; };
+  paintSk();
+  if (sk) sk.onclick = () => {
+    const cur = localStorage.getItem("capri_skin") || "base";
+    const next = SK[(SK.indexOf(cur) + 1) % SK.length];
+    localStorage.setItem("capri_skin", next);
+    try { applySkin(); } catch (e) {}
+    const sel = $("skinSel"); if (sel) sel.value = next;
+    paintSk();
+    toast("Скин: " + SKN[next]);
+  };
+
+  const md = $("stripMood");
+  if (md) md.onclick = () => {
+    const l = (mood.s.l || 3) % 5 + 1;
+    mood.s.l = l; mood.s.t = Date.now(); mood.save(); mood.render();
+  };
+
+  const hug = $("stripHug");
+  if (hug) hug.onclick = () => { try { send("обними меня"); } catch (e) {} };
+
+  const more = $("stripMore");
+  if (more) more.onclick = () => { try { renderMoodWeek(); $("moreDlg").showModal(); } catch (e) {} };
+  const mc = $("moreClose"); if (mc) mc.onclick = () => $("moreDlg").close();
+
+  const acts = {
+    words: "Давай сыграем в слова: загадай слово и дай определение в одно предложение, а я угадываю. Только не подсказывай сразу.",
+    quiz: "Проведи мне квиз «насколько ты меня знаешь»: 3 вопроса обо мне по очереди, по одному за раз. Считай правильные ответы.",
+    question: "Задай мне вопрос дня — один глубокий или неожиданный вопрос, чтобы разговориться. Один, без вариантов.",
+    dream: "Я хочу записать сон. Спроси, что мне снилось, и потом растолкуй по-своему, в своём стиле.",
+    muse: "Побудь моей музой: подкинь 3 неожиданные идеи для творчества или проекта и помоги выбрать.",
+    lesson: "Проведи короткий урок: расскажи что-нибудь интересное (факт, лайфхак или словечко на другом языке) и в конце задай один вопрос на проверку."
+  };
+  const ab = $("activityBtns");
+  if (ab) ab.querySelectorAll("[data-activity]").forEach((b) => {
+    b.onclick = () => {
+      const p = acts[b.getAttribute("data-activity")];
+      try { if ($("moreDlg").open) $("moreDlg").close(); } catch (e) {}
+      if (p) setTimeout(() => { try { send(p); } catch (e) {} }, 200);
+    };
+  });
+
+  const help = $("openHelp");
+  if (help) help.onclick = () => { try { $("helpDlg").showModal(); } catch (e) {} };
+  const hc = $("helpClose"); if (hc) hc.onclick = () => $("helpDlg").close();
+
+  const os = $("openSearch");
+  if (os) os.onclick = () => {
+    try { $("searchDlg").showModal(); } catch (e) {}
+    const inp = $("searchInput"); if (inp) { inp.value = ""; setTimeout(() => inp.focus(), 60); }
+    const box = $("searchResults"); if (box) box.innerHTML = '<div class="hint">Введи слово — найду в переписках.</div>';
+  };
+  const sc = $("searchClose"); if (sc) sc.onclick = () => $("searchDlg").close();
+  const go = $("searchGo"); if (go) go.onclick = () => searchHistory($("searchInput").value);
+  const si = $("searchInput");
+  if (si) si.addEventListener("keydown", (e) => { if (e.key === "Enter"){ e.preventDefault(); searchHistory(si.value); } });
+
+  (function streak(){
+    try {
+      const fmt = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      const today = fmt(new Date());
+      const yest = fmt(new Date(Date.now() - 86400000));
+      let st = {}; try { st = JSON.parse(localStorage.getItem("capri_streak") || "{}"); } catch (e) {}
+      let n = st.n || 0;
+      if (st.d !== today){ n = st.d === yest ? n + 1 : 1; st = { d: today, n }; localStorage.setItem("capri_streak", JSON.stringify(st)); }
+      const el = $("stripStreak");
+      if (el){ el.textContent = "🔥 " + n; el.title = "Дней подряд с Капри: " + n; }
+    } catch (e) {}
+  })();
+
+  const bt = $("bigTextOn");
+  if (bt) bt.onchange = () => {
+    localStorage.setItem("capri_bigtext", bt.checked ? "1" : "0");
+    document.documentElement.classList.toggle("bigtext", bt.checked);
+  };
+  const lt = $("liteModeOn");
+  if (lt) lt.onchange = () => {
+    localStorage.setItem("capri_lite", lt.checked ? "1" : "0");
+    document.documentElement.classList.toggle("lite", lt.checked);
+  };
+  const lo = $("localOn"); if (lo) lo.onchange = () => localStorage.setItem("capri_local_on", lo.checked ? "1" : "0");
+  const lu = $("localUrl"); if (lu) lu.onchange = () => localStorage.setItem("capri_local_url", lu.value.trim());
+  const lm = $("localModel"); if (lm) lm.onchange = () => localStorage.setItem("capri_local_model", lm.value.trim());
+
+  const bs = $("backupSave"); if (bs) bs.onclick = backupExport;
+  const bl = $("backupLoad"); const bf = $("backupFile");
+  if (bl && bf){
+    bl.onclick = () => bf.click();
+    bf.onchange = () => { if (bf.files && bf.files[0]){ backupImport(bf.files[0]); bf.value = ""; } };
+  }
+  const bw = $("backupWipe");
+  if (bw) bw.onclick = () => {
+    if (!confirm("Стереть всё: переписку, память, настройки и ключи на этом устройстве?")) return;
+    const ks = []; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith("capri_")) ks.push(k); }
+    ks.forEach((k) => localStorage.removeItem(k));
+    location.reload();
+  };
+
+  const onb = $("onboardDlg");
+  if (onb){
+    const st = $("onboardStart");
+    if (st) st.onclick = () => {
+      const k = ($("onboardKey") && $("onboardKey").value || "").trim();
+      const nm = ($("onboardName") && $("onboardName").value || "").trim();
+      if (k) store.key = k;
+      if (nm){ const cur = String(localStorage.getItem("capri_keys") || "").trim(); if (!cur.includes(nm)) localStorage.setItem("capri_keys", (cur ? cur + "; " : "") + "Зовут " + nm); }
+      localStorage.setItem("capri_onboarded", "1");
+      try { onb.close(); } catch (e) {}
+      if (store.key){ setStatus("в сети"); toast("Привет" + (nm ? ", " + nm : "") + ". Я на связи."); }
+      else { setStatus("демо"); toast("Пока демо-режим. Ключ вставишь в ⚙ → Ключи."); }
+    };
+    const skp = $("onboardSkip");
+    if (skp) skp.onclick = () => { localStorage.setItem("capri_onboarded", "1"); try { onb.close(); } catch (e) {} if (!store.key) setTimeout(openSettings, 200); };
+  }
+})();
+
+</script>
+</body>
+</html>
