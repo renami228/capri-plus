@@ -287,8 +287,17 @@
     padding:16px 18px 12px;border-bottom:1px solid var(--line-soft);
   }
   .dlg-head h3{margin:0;font-size:12px;letter-spacing:2.4px;text-transform:uppercase;color:var(--accent-soft)}
-  .tabs{display:flex;gap:6px;padding:12px 14px 0;flex-wrap:wrap}
+  .tabs-row{display:flex;align-items:center;gap:4px;padding:12px 8px 0 6px;min-width:0}
+  .tabs{flex:1 1 auto;min-width:0;display:flex;gap:6px;padding:0 2px 6px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--line) transparent;overscroll-behavior-x:contain;touch-action:pan-x;user-select:none;cursor:grab}
+  .tabs.dragging{cursor:grabbing;scroll-behavior:auto}
+  .tabs::-webkit-scrollbar{height:5px}
+  .tabs::-webkit-scrollbar-track{background:transparent}
+  .tabs::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}
+  .tabs-nav{display:none;flex:0 0 28px;width:28px;height:28px;padding:0 0 2px;border:1px solid var(--line-soft);border-radius:50%;background:transparent;color:var(--text);font:inherit;font-size:16px;line-height:1;align-items:center;justify-content:center;cursor:pointer;opacity:.9}
+  .tabs-row.has-overflow .tabs-nav{display:flex}
+  .tabs-nav:disabled{opacity:.28;cursor:default}
   .tab{
+    flex:0 0 auto;
     padding:7px 12px;border-radius:999px;border:1px solid var(--line-soft);background:transparent;
     color:var(--dim);font:inherit;font-size:11.5px;letter-spacing:.6px;cursor:pointer;
   }
@@ -396,8 +405,8 @@
   dialog::backdrop{background:rgba(0,0,0,.84);backdrop-filter:blur(2px)}
   .dlg-head{border-bottom:1px solid rgba(255,255,255,.12)}
   .dlg-head h3{color:#fff;letter-spacing:2px}
-  .tabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
-  .tabs::-webkit-scrollbar{display:none}
+  .tabs{scrollbar-color:var(--line) transparent;scrollbar-width:thin}
+  .tabs::-webkit-scrollbar{height:5px}
   .tab{border:1px solid rgba(255,255,255,.18);color:#9a9a9a;white-space:nowrap}
   .tab.active{border-color:#fff;color:#000;background:#fff}
   .dlg-body{max-height:64vh}
@@ -435,7 +444,7 @@
     .msg{max-width:92%}
     dialog{width:96vw;max-height:92vh}
     .dlg-body{max-height:66vh;padding:10px 14px 16px}
-    .tabs{padding:10px 12px 0}
+    .tabs-row{padding:10px 6px 0 4px}
   }
 
   /* ---------- периферийное зрение ---------- */
@@ -603,7 +612,9 @@
     <h3>Панель Капри</h3>
     <button class="icon-btn" id="close" aria-label="Закрыть">✕</button>
   </div>
-  <div class="tabs" id="tabs">
+  <div class="tabs-row" id="tabsRow">
+    <button class="tabs-nav" id="tabsPrev" type="button" aria-label="Пролистать вкладки влево">‹</button>
+    <div class="tabs" id="tabs">
     <button class="tab active" data-tab="chats">Чаты</button>
     <button class="tab" data-tab="account">Аккаунт</button>
     <button class="tab" data-tab="persona">Личность</button>
@@ -616,6 +627,8 @@
     <button class="tab" data-tab="push">Пуши</button>
     <button class="tab" data-tab="about">О себе</button>
     <button class="tab" data-tab="more">Ещё</button>
+    </div>
+    <button class="tabs-nav" id="tabsNext" type="button" aria-label="Пролистать вкладки вправо">›</button>
   </div>
   <div class="dlg-body">
     <div class="pane active" id="pane-chats">
@@ -981,7 +994,7 @@
       <div class="hint">Формат: «## Название», ниже «Что делает: …». Пусто — возьмётся файл abilities.md. Она будет считать их настоящими.</div>
       <div class="row"><button class="act" id="showStats" type="button">Статистика</button></div>
       <div class="hint" id="statsBox"></div>
-      <div class="ver" id="verLine">CAPRI · v2.11 plus</div>
+      <div class="ver" id="verLine">CAPRI · v2.12 plus</div>
     </div>
 
     <div class="pane" id="pane-more">
@@ -1005,7 +1018,7 @@
       <hr class="thin">
       <label>Что куда уходит</label>
       <div class="hint" id="privacyNote"></div>
-      <div class="ver">CAPRI · v2.11 plus</div>
+      <div class="ver">CAPRI · v2.12 plus</div>
     </div>
   </div>
   <div class="row" style="padding:0 18px 18px">
@@ -3292,6 +3305,7 @@ function activateTab(name){
   if (name === "persona"){ try { bondRender(); renderMemories(); } catch (e) {} }
   if (name === "persona"){ try { if (typeof updateMoodSpontHint === "function") updateMoodSpontHint(); if (typeof updateRecallHint === "function") updateRecallHint(); if (typeof updateFreedomUI === "function") updateFreedomUI(); } catch (e) {} }
   if (name === "chats"){ try { archInfoUpdate(); } catch (e) {} }
+  try { if (typeof tabsNavUpdate === "function") setTimeout(tabsNavUpdate, 40); if (typeof tabsScrollActive === "function") setTimeout(tabsScrollActive, 60); } catch (e) {}
 }
 document.querySelectorAll(".tab").forEach((t) => { t.onclick = () => activateTab(t.dataset.tab); });
 
@@ -4022,7 +4036,7 @@ const selfTalk = {
     }).catch(() => {});
   }
   const verEl = document.getElementById("verLine");
-  if (verEl) verEl.textContent = "CAPRI · v2.11 plus · " + new Date().toLocaleDateString("ru-RU");
+  if (verEl) verEl.textContent = "CAPRI · v2.12 plus · " + new Date().toLocaleDateString("ru-RU");
 })();
 
 // ---------- capri-plus: добавления ----------
@@ -6521,6 +6535,105 @@ function updateSupaUI(){
   });
   window.addEventListener("online", () => setTimeout(() => { try { supaAutoSync(); } catch (e) {} }, 1500));
   window.addEventListener("focus", () => { if (document.visibilityState === "visible") setTimeout(() => { try { supaAutoSync(); } catch (e) {} }, 5000); });
+})();
+
+// ---------- capri-plus 2.12: прокрутка вкладок настроек ----------
+function tabsScrollActive(){
+  try {
+    const tabs = document.getElementById("tabs");
+    if (!tabs || !tabs.clientWidth) return;
+    const at = tabs.querySelector(".tab.active");
+    if (!at) return;
+    const tr = tabs.getBoundingClientRect();
+    const ar = at.getBoundingClientRect();
+    if (ar.left < tr.left + 8) tabs.scrollLeft = Math.max(0, tabs.scrollLeft + ar.left - tr.left - 12);
+    else if (ar.right > tr.right - 8) tabs.scrollLeft += ar.right - tr.right + 12;
+    tabsNavUpdate();
+  } catch (e) {}
+}
+function tabsNavUpdate(){
+  try {
+    const row = document.getElementById("tabsRow");
+    const tabs = document.getElementById("tabs");
+    if (!row || !tabs) return;
+    const prev = document.getElementById("tabsPrev");
+    const next = document.getElementById("tabsNext");
+    const max = Math.max(0, tabs.scrollWidth - tabs.clientWidth);
+    const over = tabs.clientWidth > 0 && max > 2;
+    row.classList.toggle("has-overflow", over);
+    if (prev) prev.disabled = tabs.scrollLeft <= 1;
+    if (next) next.disabled = tabs.scrollLeft >= max - 1;
+  } catch (e) {}
+}
+(function initTabsScroll(){
+  const row = document.getElementById("tabsRow");
+  const tabs = document.getElementById("tabs");
+  if (!row || !tabs) return;
+  const prev = document.getElementById("tabsPrev");
+  const next = document.getElementById("tabsNext");
+  const step = () => Math.max(140, Math.round(tabs.clientWidth * 0.65));
+  if (prev) prev.onclick = (e) => { try { e.preventDefault(); } catch (x) {} tabs.scrollLeft = Math.max(0, tabs.scrollLeft - step()); tabsNavUpdate(); };
+  if (next) next.onclick = (e) => { try { e.preventDefault(); } catch (x) {} tabs.scrollLeft = Math.min(Math.max(0, tabs.scrollWidth - tabs.clientWidth), tabs.scrollLeft + step()); tabsNavUpdate(); };
+  tabs.addEventListener("scroll", tabsNavUpdate, { passive: true });
+
+  tabs.addEventListener("wheel", (e) => {
+    if (tabs.scrollWidth <= tabs.clientWidth + 2) return;
+    const unit = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? tabs.clientWidth : 1);
+    const raw = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    const d = raw * unit;
+    if (!d) return;
+    const before = tabs.scrollLeft;
+    tabs.scrollLeft = before + d;
+    if (tabs.scrollLeft !== before) e.preventDefault();
+    tabsNavUpdate();
+  }, { passive: false });
+
+  let down = false, moved = false, suppressClick = false, sx = 0, sl = 0, pid = null;
+  tabs.addEventListener("pointerdown", (e) => {
+    suppressClick = false;
+    if (e.pointerType === "touch" || e.button !== 0) return;
+    if (tabs.scrollWidth <= tabs.clientWidth + 2) return;
+    down = true; moved = false; sx = e.clientX; sl = tabs.scrollLeft; pid = e.pointerId;
+  });
+  tabs.addEventListener("pointermove", (e) => {
+    if (!down || e.pointerId !== pid) return;
+    const dx = e.clientX - sx;
+    if (!moved && Math.abs(dx) > 6){
+      moved = true;
+      tabs.classList.add("dragging");
+      try { tabs.setPointerCapture(pid); } catch (x) {}
+    }
+    if (moved){
+      tabs.scrollLeft = sl - dx;
+      tabsNavUpdate();
+      try { e.preventDefault(); } catch (x) {}
+    }
+  }, { passive: false });
+  const endDrag = (e) => {
+    if (!down) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== pid) return;
+    down = false;
+    if (moved){
+      moved = false;
+      suppressClick = true;
+      tabs.classList.remove("dragging");
+      try { tabs.releasePointerCapture(pid); } catch (x) {}
+      tabsNavUpdate();
+      setTimeout(() => { suppressClick = false; }, 120);
+    }
+  };
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
+  tabs.addEventListener("click", (e) => {
+    if (!suppressClick) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+
+  window.addEventListener("resize", tabsNavUpdate);
+  try { if (window.ResizeObserver){ const ro = new ResizeObserver(tabsNavUpdate); ro.observe(tabs); } } catch (e) {}
+  setTimeout(tabsNavUpdate, 120);
+  setTimeout(tabsScrollActive, 170);
 })();
 
 </script>
