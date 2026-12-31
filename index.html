@@ -994,7 +994,7 @@
       <div class="hint">Формат: «## Название», ниже «Что делает: …». Пусто — возьмётся файл abilities.md. Она будет считать их настоящими.</div>
       <div class="row"><button class="act" id="showStats" type="button">Статистика</button></div>
       <div class="hint" id="statsBox"></div>
-      <div class="ver" id="verLine">CAPRI · v2.12 plus</div>
+      <div class="ver" id="verLine">CAPRI · v2.13 plus</div>
     </div>
 
     <div class="pane" id="pane-more">
@@ -1018,7 +1018,7 @@
       <hr class="thin">
       <label>Что куда уходит</label>
       <div class="hint" id="privacyNote"></div>
-      <div class="ver">CAPRI · v2.12 plus</div>
+      <div class="ver">CAPRI · v2.13 plus</div>
     </div>
   </div>
   <div class="row" style="padding:0 18px 18px">
@@ -1983,7 +1983,7 @@ async function reactToDwell(info){
     if (!text) text = dwellFallback(info);
     if (!text) return;
     bubble(text, "her");
-    try { store.history.push({ role: "assistant", content: text }); } catch (e) {}
+    try { if (store.mode !== "teto"){ const h = store.history; h.push({ role: "assistant", content: text }); store.history = h; } } catch (e) {}
   } finally {
     dwellBusy = false;
   }
@@ -2698,6 +2698,7 @@ window.addEventListener("paste", (e) => {
 
 // ---------- диалог ----------
 let busy = false;
+let histEpoch = 0;
 async function send(raw){
   const text = (raw || "").trim();
   if ((!text && !pending) || busy) return;
@@ -2816,6 +2817,8 @@ async function send(raw){
 
   busy = true; setStatus("думает");
   lastUserText = text;
+  const histMode = store.mode;
+  const histEpochStart = histEpoch;
   const history = store.history;
   history.push({role:"user", content: (attach ? attachNote(attach, visionText) + " " : "") + text + (webNote ? "\n\n[из сети: " + webNote + "]" : "")});
 
@@ -2880,15 +2883,22 @@ async function send(raw){
       }, 500);
     }
     if (!answer) answer = "Готово.";
-    if (live) setBody(live, answer); else bubble(answer, "her");
-    history.push({role:"assistant", content:answer});
-    store.history = history;
+    const stale = (store.mode !== histMode || histEpoch !== histEpochStart);
+    if (!stale){
+      if (live) setBody(live, answer); else bubble(answer, "her");
+    }
+    let saved = false;
+    if (!stale){
+      history.push({role:"assistant", content:answer});
+      store.history = history;
+      saved = true;
+    }
     try { clearReturnCtx(); } catch (e) {}
     try { if (typeof supaAutoSync === "function") supaAutoSync(); } catch (e) {}
-    if (history.length % 15 === 0) setTimeout(() => { try { summarizeMemory(); } catch (e) {} }, 1200);
-    if (withSelfie || askedSelfie) showSelfie();
-    speak(answer);
-    if (store.history.length % 12 === 0) consolidateMemory(false);
+    if (saved && history.length % 15 === 0) setTimeout(() => { try { summarizeMemory(); } catch (e) {} }, 1200);
+    if (!stale && (withSelfie || askedSelfie)) showSelfie();
+    if (!stale) speak(answer);
+    if (saved && history.length % 12 === 0) consolidateMemory(false);
   } catch(e){
     setTyping(false);
     const errEl = bubble(e.message || "Нет связи с моделью.", "sys");
@@ -3749,11 +3759,16 @@ $("memoNow").onclick = async () => {
   bubble(n ? ("Запомнила важное: " + store.memory.slice(-n).join("; ") + ".") : "Ничего нового, что стоит держать в голове.", "her");
 };
 $("clearHist").onclick = () => {
+  const histMode = store.mode;
+  const histKey = "capri_hist_" + histMode;
   store.history = [];
-  try { localStorage.removeItem("capri_hist"); } catch (e) {}
+  if (histMode === "capri") { try { localStorage.removeItem("capri_hist"); } catch (e) {} }
+  try { histClearMark(histKey, Date.now()); } catch (e) {}
+  histEpoch++;
   chat.innerHTML = "";
   lastDayLabel = "";
   bubble("История очищена.", "sys");
+  try { if (typeof supaAutoSync === "function") supaAutoSync(); } catch (e) {}
 };
 $("clearMem").onclick = () => {
   store.memory = [];
@@ -3766,6 +3781,7 @@ $("clearMem").onclick = () => {
   try { renderFacts(); renderMemList(); renderReminders(); } catch (e) {}
   try { bondRender(); renderMemories(); } catch (e) {}
   bubble("Забыла всё, что знала о тебе.", "sys");
+  try { if (typeof supaAutoSync === "function") supaAutoSync(); } catch (e) {}
 };
 
 // ---------- приветствие после долгого отсутствия ----------
@@ -4036,7 +4052,7 @@ const selfTalk = {
     }).catch(() => {});
   }
   const verEl = document.getElementById("verLine");
-  if (verEl) verEl.textContent = "CAPRI · v2.12 plus · " + new Date().toLocaleDateString("ru-RU");
+  if (verEl) verEl.textContent = "CAPRI · v2.13 plus · " + new Date().toLocaleDateString("ru-RU");
 })();
 
 // ---------- capri-plus: добавления ----------
@@ -4118,7 +4134,7 @@ function backupExport(){
   const skip = ["capri_key", "capri_vkey", "capri_img_token"];
   for (let i = 0; i < localStorage.length; i++){
     const k = localStorage.key(i);
-    if (k && k.startsWith("capri_") && !skip.includes(k)) data[k] = localStorage.getItem(k);
+    if (k && k.startsWith("capri_") && !skip.includes(k) && !k.startsWith("capri_supa")) data[k] = localStorage.getItem(k);
   }
   const payload = JSON.stringify({ app: "capri", version: CAPRI_BACKUP_VER, exportedAt: new Date().toISOString(), data });
   const a = document.createElement("a");
@@ -4134,11 +4150,15 @@ function backupImport(file){
     try {
       const obj = JSON.parse(String(rd.result || ""));
       if (!obj || obj.app !== "capri" || !obj.data || typeof obj.data !== "object") throw new Error("это не бэкап Капри");
-      const keys = Object.keys(obj.data).filter((k) => k.startsWith("capri_"));
+      const keys = Object.keys(obj.data).filter((k) => k.startsWith("capri_") && !k.startsWith("capri_supa"));
       if (!keys.length) throw new Error("в бэкапе нет данных");
       if (!confirm("Заменить данные на этом устройстве данными из бэкапа? Текущие память, переписка и настройки будут перезаписаны.")) return;
       const keep = {};
       ["capri_key", "capri_vkey", "capri_img_token"].forEach((k) => { keep[k] = localStorage.getItem(k); });
+      for (let i = 0; i < localStorage.length; i++){
+        const k = localStorage.key(i);
+        if (k && k.startsWith("capri_supa")) keep[k] = localStorage.getItem(k);
+      }
       const old = []; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith("capri_")) old.push(k); }
       old.forEach((k) => localStorage.removeItem(k));
       keys.forEach((k) => localStorage.setItem(k, String(obj.data[k])));
@@ -6107,6 +6127,26 @@ async function supaRestError(r){
 // ----- Слияние данных -----
 var SUPA_ARRAY_KEYS = { capri_mem: 1, capri_facts: 1, capri_memories: 1, capri_cdiary: 1, capri_reminders: 1, capri_dates: 1 };
 
+function histClearAll(){
+  try {
+    const o = JSON.parse(localStorage.getItem("capri_hist_cleared") || "{}");
+    if (!o || typeof o !== "object" || Array.isArray(o)) return {};
+    const out = {};
+    Object.keys(o).forEach((k) => { const n = Number(o[k]) || 0; if (n > 0) out[k] = n; });
+    return out;
+  } catch (e) { return {}; }
+}
+function histClearMark(key, ts){
+  const m = histClearAll();
+  m[key] = Number(ts) || Date.now();
+  try { localStorage.setItem("capri_hist_cleared", JSON.stringify(m)); } catch (e) {}
+}
+function histClearSig(o){
+  const out = {};
+  Object.keys(o || {}).sort().forEach((k) => { const n = Number(o[k]) || 0; if (n > 0) out[k] = n; });
+  return JSON.stringify(out);
+}
+
 function supaArchCleared(){ try { return Number(localStorage.getItem("capri_supa_arch_cleared") || 0) || 0; } catch (e) { return 0; } }
 function syncArchKey(m){
   return [m && m.mode ? m.mode : "capri", m && m.role === "user" ? "user" : "assistant", Number(m && m.ts) || 0, String(m && m.content || "")].join("\u0001");
@@ -6201,7 +6241,9 @@ function syncSig(s){
     return out;
   };
   const arch = (s.archive || []).map((m) => syncArchKey(m)).sort();
-  return JSON.stringify({ ls: sortObj(s.ls), hist: sortObj(s.hist), archive: arch, archClearedAt: s.archClearedAt || 0 });
+  const histClearedAt = {};
+  Object.keys(s.histClearedAt || {}).sort().forEach((k) => { const n = Number(s.histClearedAt[k]) || 0; if (n > 0) histClearedAt[k] = n; });
+  return JSON.stringify({ ls: sortObj(s.ls), hist: sortObj(s.hist), archive: arch, archClearedAt: s.archClearedAt || 0, histClearedAt: histClearedAt });
 }
 function supaCollectLocal(){
   const ls = {};
@@ -6219,7 +6261,8 @@ function supaCollectLocal(){
   });
   return syncArchAll().then((archive) => ({
     v: 1, updatedAt: Date.now(), device: supaDeviceId(),
-    ls: ls, hist: hist, archive: archive, archClearedAt: supaArchCleared()
+    ls: ls, hist: hist, archive: archive, archClearedAt: supaArchCleared(),
+    histClearedAt: histClearAll()
   }));
 }
 function supaMergeSnapshots(local, remote, baseLs, preferRemote){
@@ -6227,7 +6270,8 @@ function supaMergeSnapshots(local, remote, baseLs, preferRemote){
   const merged = {
     v: 1, updatedAt: Date.now(), device: local.device,
     ls: {}, hist: {}, archive: [],
-    archClearedAt: Math.max(local.archClearedAt || 0, Number(remote.archClearedAt) || 0)
+    archClearedAt: Math.max(local.archClearedAt || 0, Number(remote.archClearedAt) || 0),
+    histClearedAt: {}
   };
   const lls = local.ls || {}, rls = remote.ls || {}, bls = baseLs || {};
   const keys = {};
@@ -6254,15 +6298,25 @@ function supaMergeSnapshots(local, remote, baseLs, preferRemote){
     } else val = l !== undefined ? l : r;
     if (val !== undefined) merged.ls[k] = val;
   });
+  const localClear = (local.histClearedAt && typeof local.histClearedAt === "object") ? local.histClearedAt : {};
+  const remoteClear = (remote.histClearedAt && typeof remote.histClearedAt === "object") ? remote.histClearedAt : {};
   const hkeys = {};
   Object.keys(local.hist || {}).forEach((k) => { hkeys[k] = 1; });
   Object.keys(remote.hist || {}).forEach((k) => { hkeys[k] = 1; });
+  Object.keys(localClear).forEach((k) => { if (k.indexOf("capri_hist") === 0) hkeys[k] = 1; });
+  Object.keys(remoteClear).forEach((k) => { if (k.indexOf("capri_hist") === 0) hkeys[k] = 1; });
   Object.keys(hkeys).forEach((k) => {
+    const lc = Number(localClear[k]) || 0;
+    const rc = Number(remoteClear[k]) || 0;
+    if (lc || rc) merged.histClearedAt[k] = Math.max(lc, rc);
     const la = syncHistArr((local.hist || {})[k]);
     const ra = syncHistArr((remote.hist || {})[k]);
-    const m = syncMergeHist(la, ra);
+    let m;
+    if (lc > rc) m = la.slice(-120);
+    else if (rc > lc) m = ra.slice(-120);
+    else m = syncMergeHist(la, ra);
     if (m.length) merged.hist[k] = JSON.stringify(m);
-    else if ((local.hist || {})[k] !== undefined || (remote.hist || {})[k] !== undefined) merged.hist[k] = "[]";
+    else if ((local.hist || {})[k] !== undefined || (remote.hist || {})[k] !== undefined || lc || rc) merged.hist[k] = "[]";
   });
   const seen = {};
   const push = (m) => {
@@ -6321,6 +6375,12 @@ async function supaApplyMerged(local, merged){
     if (JSON.stringify(syncHistArr(cur)) === JSON.stringify(syncHistArr(want))) return;
     try { localStorage.setItem(k, want); histChanged = true; } catch (e) {}
   });
+  let clearChanged = false;
+  const wantClearSig = histClearSig(merged.histClearedAt || {});
+  if (wantClearSig !== histClearSig(histClearAll())){
+    try { localStorage.setItem("capri_hist_cleared", wantClearSig); } catch (e) {}
+    clearChanged = true;
+  }
   let wiped = false;
   if ((merged.archClearedAt || 0) > supaArchCleared()){
     try { await archWipe(); } catch (e) {}
@@ -6328,9 +6388,9 @@ async function supaApplyMerged(local, merged){
     wiped = true;
   }
   const added = await syncArchAddMissing(merged.archive || []);
-  const changed = lsChanged || histChanged || wiped || added > 0;
+  const changed = lsChanged || histChanged || clearChanged || wiped || added > 0;
   if (changed) syncRefreshUI(histChanged);
-  return { lsChanged: lsChanged, histChanged: histChanged, archiveChanged: wiped || added > 0, changed: changed };
+  return { lsChanged: lsChanged, histChanged: histChanged, clearChanged: clearChanged, archiveChanged: wiped || added > 0, changed: changed };
 }
 
 // ----- Синхронизация -----
