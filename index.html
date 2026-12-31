@@ -616,7 +616,7 @@
     <button class="tabs-nav" id="tabsPrev" type="button" aria-label="Пролистать вкладки влево">‹</button>
     <div class="tabs" id="tabs">
     <button class="tab active" data-tab="chats">Чаты</button>
-    <button class="tab" data-tab="account">Аккаунт</button>
+    <button class="tab" data-tab="account">Общий чат</button>
     <button class="tab" data-tab="persona">Личность</button>
     <button class="tab" data-tab="themes">Вид</button>
     <button class="tab" data-tab="voice">Голос</button>
@@ -782,40 +782,35 @@
     </div>
 
     <div class="pane" id="pane-account">
-      <label>Аккаунт и синхронизация</label>
-      <div class="hint">Переписка, архив, воспоминания, дневник и настройки будут храниться в твоём проекте Supabase и подтягиваться на другом устройстве после входа. Ключ DeepSeek и другие секреты не синхронизируются. Перед первым входом выполни SQL из файла <code>supabase/schema.sql</code> в Supabase → SQL Editor.</div>
+      <label>Общий чат на всех устройствах</label>
+      <div class="hint">Один чат, память, дневник и настройки на всех твоих устройствах. Без аккаунтов и паролей: на первом устройстве чат включается сам, а на остальных открой ссылку-приглашение — и всё подтянется. Ссылка работает как ключ, не пересылай её чужим. Ключ DeepSeek и другие секреты не синхронизируются.</div>
 
-      <label for="supaUrl">Project URL</label>
-      <input id="supaUrl" type="text" placeholder="https://xxxxx.supabase.co" autocomplete="off" spellcheck="false">
-      <label for="supaAnon">anon key (public)</label>
-      <input id="supaAnon" type="text" placeholder="eyJhbGciOi..." autocomplete="off" spellcheck="false">
-      <div class="hint">Supabase → Project Settings → API: Project URL и anon public key.</div>
-      <div class="row"><button class="act" id="supaSave" type="button">Сохранить подключение</button></div>
-
-      <div id="supaAuthBox">
+      <div id="roomNoneBox">
+        <div class="row"><button class="act primary" id="roomCreate" type="button">Создать общий чат</button></div>
         <hr class="thin">
-        <label for="supaEmail">Почта</label>
-        <input id="supaEmail" type="text" inputmode="email" placeholder="you@example.com" autocomplete="email" spellcheck="false">
-        <label for="supaPass">Пароль</label>
-        <input id="supaPass" type="password" placeholder="минимум 6 символов" autocomplete="current-password">
+        <label for="roomJoinCode">Уже есть общий чат? Вставь ссылку или код</label>
         <div class="row">
-          <button class="act" id="supaSignIn" type="button">Войти</button>
-          <button class="act" id="supaSignUp" type="button">Зарегистрироваться</button>
+          <input id="roomJoinCode" type="text" placeholder="https://…/#room=… или код" autocomplete="off" spellcheck="false" style="flex:1 1 220px">
+          <button class="act" id="roomJoin" type="button">Подключить</button>
         </div>
-        <div class="hint">Если в Supabase включено подтверждение почты, после регистрации перейди по ссылке из письма и потом нажми «Войти». В Supabase → Authentication → URL Configuration → Site URL лучше указать адрес приложения.</div>
-        <div class="hint" id="supaAuthHint"></div>
       </div>
 
-      <div id="supaAccountBox" hidden>
-        <hr class="thin">
-        <div class="hint" id="supaWho"></div>
+      <div id="roomBox" hidden>
+        <label for="roomLink">Ссылка-приглашение для других устройств</label>
+        <input id="roomLink" type="text" readonly autocomplete="off" spellcheck="false">
+        <div class="row">
+          <button class="act" id="roomCopy" type="button">Скопировать ссылку</button>
+          <button class="act" id="roomCopyCode" type="button">Скопировать код</button>
+        </div>
+        <div class="hint">Открой эту ссылку один раз на другом устройстве — оно подключится к этому же чату. Потом можно просто открывать приложение.</div>
         <label class="chk"><input type="checkbox" id="supaAuto" checked> Синхронизировать автоматически</label>
         <div class="row">
           <button class="act" id="supaSyncNow" type="button">Синхронизировать сейчас</button>
-          <button class="act" id="supaSignOut" type="button">Выйти</button>
         </div>
         <div class="hint" id="supaSyncHint"></div>
       </div>
+
+      <div class="hint" id="supaAuthHint"></div>
     </div>
     <div class="pane" id="pane-voice">
       <label class="chk"><input type="checkbox" id="ttsOn"> Озвучивать ответы</label>
@@ -994,7 +989,7 @@
       <div class="hint">Формат: «## Название», ниже «Что делает: …». Пусто — возьмётся файл abilities.md. Она будет считать их настоящими.</div>
       <div class="row"><button class="act" id="showStats" type="button">Статистика</button></div>
       <div class="hint" id="statsBox"></div>
-      <div class="ver" id="verLine">CAPRI · v2.13 plus</div>
+      <div class="ver" id="verLine">CAPRI · v2.14 plus</div>
     </div>
 
     <div class="pane" id="pane-more">
@@ -1018,7 +1013,7 @@
       <hr class="thin">
       <label>Что куда уходит</label>
       <div class="hint" id="privacyNote"></div>
-      <div class="ver">CAPRI · v2.13 plus</div>
+      <div class="ver">CAPRI · v2.14 plus</div>
     </div>
   </div>
   <div class="row" style="padding:0 18px 18px">
@@ -4052,7 +4047,7 @@ const selfTalk = {
     }).catch(() => {});
   }
   const verEl = document.getElementById("verLine");
-  if (verEl) verEl.textContent = "CAPRI · v2.13 plus · " + new Date().toLocaleDateString("ru-RU");
+  if (verEl) verEl.textContent = "CAPRI · v2.14 plus · " + new Date().toLocaleDateString("ru-RU");
 })();
 
 // ---------- capri-plus: добавления ----------
@@ -4134,7 +4129,7 @@ function backupExport(){
   const skip = ["capri_key", "capri_vkey", "capri_img_token"];
   for (let i = 0; i < localStorage.length; i++){
     const k = localStorage.key(i);
-    if (k && k.startsWith("capri_") && !skip.includes(k) && !k.startsWith("capri_supa")) data[k] = localStorage.getItem(k);
+    if (k && k.startsWith("capri_") && !skip.includes(k) && !k.startsWith("capri_supa") && !k.startsWith("capri_room")) data[k] = localStorage.getItem(k);
   }
   const payload = JSON.stringify({ app: "capri", version: CAPRI_BACKUP_VER, exportedAt: new Date().toISOString(), data });
   const a = document.createElement("a");
@@ -4150,14 +4145,14 @@ function backupImport(file){
     try {
       const obj = JSON.parse(String(rd.result || ""));
       if (!obj || obj.app !== "capri" || !obj.data || typeof obj.data !== "object") throw new Error("это не бэкап Капри");
-      const keys = Object.keys(obj.data).filter((k) => k.startsWith("capri_") && !k.startsWith("capri_supa"));
+      const keys = Object.keys(obj.data).filter((k) => k.startsWith("capri_") && !k.startsWith("capri_supa") && !k.startsWith("capri_room"));
       if (!keys.length) throw new Error("в бэкапе нет данных");
       if (!confirm("Заменить данные на этом устройстве данными из бэкапа? Текущие память, переписка и настройки будут перезаписаны.")) return;
       const keep = {};
       ["capri_key", "capri_vkey", "capri_img_token"].forEach((k) => { keep[k] = localStorage.getItem(k); });
       for (let i = 0; i < localStorage.length; i++){
         const k = localStorage.key(i);
-        if (k && k.startsWith("capri_supa")) keep[k] = localStorage.getItem(k);
+        if (k && (k.startsWith("capri_supa") || k.startsWith("capri_room"))) keep[k] = localStorage.getItem(k);
       }
       const old = []; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith("capri_")) old.push(k); }
       old.forEach((k) => localStorage.removeItem(k));
@@ -5965,7 +5960,7 @@ var SUPA_EXCLUDE = {
   capri_sink: 1, capri_voice: 1, capri_tts: 1, capri_voice_fallback: 1, capri_fx: 1, capri_rate: 1, capri_ear: 1, capri_dwell: 1,
   capri_local_on: 1, capri_local_url: 1, capri_local_model: 1, capri_engine: 1,
   capri_api_base: 1, capri_model: 1, capri_vprov: 1, capri_vmodel: 1,
-  capri_mode: 1, capri_return_ctx: 1, capri_onboarded: 1, capri_mood: 1, capri_usage: 1,
+  capri_mode: 1, capri_room_id: 1, capri_return_ctx: 1, capri_onboarded: 1, capri_mood: 1, capri_usage: 1,
   capri_self_last: 1, capri_self_day: 1, capri_self_used: 1,
   capri_moodspont: 1, capri_recall_state: 1, capri_rituals_state: 1
 };
@@ -5973,6 +5968,7 @@ var SUPA_EXCLUDE = {
 function syncKeyAllowed(k){
   if (!k || k.indexOf("capri_") !== 0) return false;
   if (k.indexOf("capri_supa") === 0) return false;
+  if (k.indexOf("capri_room") === 0) return false;
   if (k.indexOf("capri_hist") === 0) return false;
   if (SUPA_EXCLUDE[k]) return false;
   if (k.indexOf("capri_pro_") === 0 || k.indexOf("capri_welcome_") === 0 || k.indexOf("capri_app_") === 0 || k.indexOf("capri_date_") === 0) return false;
@@ -5988,10 +5984,13 @@ function supaDeviceId(){
 }
 
 // ----- настройки подключения и сессия -----
+// Публичный anon key Supabase — его можно держать в клиенте, доступ к строкам закрыт RLS и входом.
+const SUPA_DEFAULT_URL = "https://lfaatevhsuganhzdsgqs.supabase.co";
+const SUPA_DEFAULT_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxmYWF0ZXZoc3VnYW5oemRzZ3FzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2MjMwNTcsImV4cCI6MjExNDE5OTA1N30.WNiwN6UJHr5T-XqO8XVJ62QuN_kC84Sv3jZsQnR04yI";
 function supaCfg(){
   return {
-    url: String(localStorage.getItem("capri_supa_url") || "").trim().replace(/\/+$/, ""),
-    anon: String(localStorage.getItem("capri_supa_anon") || "").trim()
+    url: String(localStorage.getItem("capri_supa_url") || SUPA_DEFAULT_URL).trim().replace(/\/+$/, ""),
+    anon: String(localStorage.getItem("capri_supa_anon") || SUPA_DEFAULT_ANON).trim()
   };
 }
 function supaConfigured(){ const c = supaCfg(); return !!(c.url && c.anon); }
@@ -6032,6 +6031,178 @@ function supaSetCfg(url, anon){
     try { localStorage.removeItem("capri_supa_base"); localStorage.removeItem("capri_supa_last"); } catch (e) {}
   }
   return { url: u, anon: a };
+}
+
+// ----- Общий чат без аккаунтов: код-приглашение -> детерминированный Supabase-пользователь -----
+function roomValid(v){ return /^[A-Za-z0-9_-]{16,80}$/.test(String(v || "").trim()); }
+function roomCode(){
+  try {
+    const v = String(localStorage.getItem("capri_room_id") || "").trim();
+    return roomValid(v) ? v : "";
+  } catch (e) { return ""; }
+}
+function roomNew(){
+  let s = "";
+  try {
+    const a = new Uint8Array(18);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    s = Array.from(a).map((b) => b.toString(16).padStart(2, "0")).join("");
+  } catch (e) { s = ""; }
+  if (!roomValid(s)){
+    s = "";
+    while (s.length < 32) s += Math.random().toString(36).slice(2);
+    s = s.replace(/[^a-z0-9]/g, "").slice(0, 32);
+  }
+  return s;
+}
+function roomInviteUrl(code){
+  code = code || roomCode();
+  try {
+    const u = new URL(location.href);
+    u.searchParams.delete("room");
+    u.hash = "room=" + encodeURIComponent(code);
+    return u.toString();
+  } catch (e) { return "https://renami228.github.io/capri-plus/#room=" + encodeURIComponent(code || ""); }
+}
+function roomSet(code){
+  code = String(code || "").trim();
+  if (!roomValid(code)) throw new Error("Код приглашения должен быть длиной от 16 символов.");
+  const old = roomCode();
+  if (old !== code){
+    supaClearSession();
+    try { localStorage.removeItem("capri_supa_base"); localStorage.removeItem("capri_supa_last"); localStorage.removeItem("capri_supa_email"); } catch (e) {}
+  }
+  try { localStorage.setItem("capri_room_id", code); } catch (e) {}
+  return code;
+}
+function roomParseInput(v){
+  v = String(v || "").trim();
+  if (roomValid(v)) return v;
+  try {
+    const u = new URL(v, location.href);
+    const m = (u.hash || "").match(/(?:^|&)room=([^&]+)/);
+    if (m){ try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
+    const q = u.searchParams.get("room");
+    if (q) return q;
+  } catch (e) {}
+  const m2 = v.match(/room=([A-Za-z0-9_-]+)/);
+  return m2 ? m2[1] : "";
+}
+function roomInviteFromUrl(){
+  try {
+    const h = String(location.hash || "").replace(/^#/, "");
+    let code = "";
+    h.split("&").forEach((p) => {
+      if (!code && p.indexOf("room=") === 0){
+        try { code = decodeURIComponent(p.slice(5)); } catch (e) { code = p.slice(5); }
+      }
+    });
+    if (!code){
+      try { const q = new URLSearchParams(location.search || "").get("room"); if (q) code = q; } catch (e) {}
+    }
+    if (!code) return "";
+    try {
+      const u = new URL(location.href);
+      if (u.hash){
+        const keep = u.hash.slice(1).split("&").filter((p) => p.indexOf("room=") !== 0).join("&");
+        u.hash = keep ? "#" + keep : "";
+      }
+      if (u.searchParams.has("room")) u.searchParams.delete("room");
+      history.replaceState(null, "", u.pathname + u.search + u.hash);
+    } catch (e) {}
+    return roomValid(code) ? code.trim() : "";
+  } catch (e) { return ""; }
+}
+async function roomDerive(code){
+  const raw = "capri-room-v2|" + code;
+  let hex = "";
+  try {
+    if (window.crypto && window.crypto.subtle && window.crypto.subtle.digest){
+      const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+      hex = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+  } catch (e) { hex = ""; }
+  if (hex.length !== 64){
+    let h1 = 2166136261 >>> 0, h2 = 123456789 >>> 0;
+    for (let i = 0; i < raw.length; i++){
+      const c = raw.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+      h2 = Math.imul(h2 ^ c, 2246822519) >>> 0;
+    }
+    let out = "";
+    const add = (n) => { let x = n >>> 0; for (let i = 0; i < 4; i++){ x = Math.imul(x ^ (x >>> 13), 0x5bd1e995) >>> 0; out += x.toString(16).padStart(8, "0"); } };
+    add(h1); add(h2);
+    hex = out.slice(0, 64);
+  }
+  return { email: "room." + hex.slice(0, 32) + "@example.com", password: "Cr_" + hex.slice(32, 64) + "!" + hex.slice(0, 10) };
+}
+var roomAuthPromise = null;
+var roomBusy = false;
+async function roomEnsureSession(){
+  const code = roomCode();
+  if (!code) throw new Error("Общий чат ещё не подключён.");
+  if (!supaConfigured()) throw new Error("Supabase не настроен.");
+  const cred = await roomDerive(code);
+  const cur = supaSession();
+  if (cur && cur.user && String(cur.user.email || "").toLowerCase() === cred.email) return cur;
+  if (roomAuthPromise) return roomAuthPromise;
+  roomAuthPromise = (async () => {
+    supaClearSession();
+    try {
+      return await supaSignIn(cred.email, cred.password);
+    } catch (e) {
+      const status = Number(e && e.status) || 0;
+      const msg = String((e && e.message) || "");
+      if (!(status === 400 || status === 422 || /неверная почта|invalid login/i.test(msg))) throw e;
+    }
+    let signedUp = null;
+    try {
+      signedUp = await supaSignUp(cred.email, cred.password);
+    } catch (e) {
+      if (e && (e.status === 400 || e.status === 422) && /уже зарегистрирована|already/i.test(String(e.message || ""))){
+        return await supaSignIn(cred.email, cred.password);
+      }
+      throw e;
+    }
+    if (signedUp && signedUp.session) return supaSession();
+    try { return await supaSignIn(cred.email, cred.password); }
+    catch (e) { throw new Error("Не удалось войти в общий чат. Проверь, что в Supabase включено подтверждение почты (Confirm email выкл)."); }
+  })();
+  try { return await roomAuthPromise; }
+  finally { roomAuthPromise = null; }
+}
+async function roomConnect(code){
+  if (roomBusy) return { ok: false, busy: true };
+  roomBusy = true;
+  try {
+    if (!supaConfigured()) throw new Error("Supabase не настроен.");
+    roomSet(code);
+    for (let i = 0; i < 40 && supaSyncing; i++) await new Promise((r) => setTimeout(r, 100));
+    await roomEnsureSession();
+    let r = await syncNow({ fromLogin: true, manual: true, throwErrors: true });
+    if (r && r.busy){
+      for (let i = 0; i < 40 && supaSyncing; i++) await new Promise((r2) => setTimeout(r2, 100));
+      r = await syncNow({ fromLogin: true, manual: true, throwErrors: true });
+    }
+    return r || { ok: true };
+  } finally {
+    roomBusy = false;
+    try { updateSupaUI(); } catch (e) {}
+  }
+}
+async function roomCreate(){
+  return await roomConnect(roomNew());
+}
+function roomShouldAutoCreate(){
+  if (roomCode()) return false;
+  try {
+    if (localStorage.getItem("capri_supa_url")) return true;
+    if (localStorage.getItem("capri_key")) return true;
+    const h = store.history || [];
+    if (h.length >= 2) return true;
+    if ((store.memory || []).length) return true;
+  } catch (e) {}
+  return false;
 }
 
 // ----- Auth (Supabase GoTrue REST) -----
@@ -6399,9 +6570,11 @@ async function syncNow(opts){
   if (supaSyncing){ supaPending = true; return { ok: false, busy: true }; }
   supaSyncing = true;
   try {
-    if (!supaConfigured()) throw new Error("Сначала сохрани Project URL и anon key.");
+    if (!supaConfigured()) throw new Error("Supabase не настроен.");
+    if (!roomCode()) throw new Error("Сначала подключи общий чат.");
+    await roomEnsureSession();
     const sess = supaSession();
-    if (!sess) throw new Error("Сначала войди.");
+    if (!sess) throw new Error("Не удалось войти в общий чат.");
     const uid = sess.user.id;
     const rr = await supaFetch("/rest/v1/capri_snapshots?user_id=eq." + encodeURIComponent(uid) + "&select=data,updated_at", { method: "GET" });
     if (!rr.ok) throw await supaRestError(rr);
@@ -6450,7 +6623,7 @@ async function syncNow(opts){
 }
 function supaAutoSync(force){
   try {
-    if (!supaConfigured() || !supaSession()) return;
+    if (!supaConfigured() || !roomCode()) return;
     if (!force && localStorage.getItem("capri_supa_on") === "0") return;
     if (supaSyncing){ supaPending = true; return; }
     syncNow({ silent: true });
@@ -6467,128 +6640,125 @@ function supaSyncHintSet(text, isErr){
   if (el){ el.textContent = text || ""; el.style.color = isErr ? "#ff8ea6" : ""; }
 }
 function updateSupaUI(){
-  const cfg = supaCfg();
-  const u = document.getElementById("supaUrl");
-  if (u && document.activeElement !== u && !u.value) u.value = cfg.url;
-  const a = document.getElementById("supaAnon");
-  if (a && document.activeElement !== a && !a.value) a.value = cfg.anon;
-  const s = supaSession();
-  const authBox = document.getElementById("supaAuthBox");
-  const accBox = document.getElementById("supaAccountBox");
-  if (s){
-    if (authBox) authBox.hidden = true;
-    if (accBox) accBox.hidden = false;
-    const who = document.getElementById("supaWho");
-    if (who) who.textContent = "Вошла как " + ((s.user && s.user.email) || "аккаунт") + ".";
-    const em = document.getElementById("supaEmail");
-    if (em && document.activeElement !== em && !em.value) em.value = (s.user && s.user.email) || supaEmailStored();
-    const auto = document.getElementById("supaAuto");
-    if (auto) auto.checked = localStorage.getItem("capri_supa_on") !== "0";
-    let last = null;
-    try { last = JSON.parse(localStorage.getItem("capri_supa_last") || "null"); } catch (e) {}
-    if (last && last.at){
-      const t = new Date(last.at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-      supaSyncHintSet(last.ok ? ("Синхронизировано в " + t + ".") : ("Не удалось в " + t + ": " + (last.error || "ошибка")), !last.ok);
-    } else supaSyncHintSet("Синхронизация ещё не запускалась — нажми «Синхронизировать сейчас».", false);
-  } else {
-    if (authBox) authBox.hidden = false;
-    if (accBox) accBox.hidden = true;
-    const em = document.getElementById("supaEmail");
-    if (em && document.activeElement !== em && !em.value) em.value = supaEmailStored();
-    if (!cfg.url || !cfg.anon) supaHint("Сохрани Project URL и anon key — потом войди или зарегистрируйся.", false);
-  }
+  const code = roomCode();
+  const none = document.getElementById("roomNoneBox");
+  const box = document.getElementById("roomBox");
+  if (none) none.hidden = !!code;
+  if (box) box.hidden = !code;
+  const link = document.getElementById("roomLink");
+  if (link && code && document.activeElement !== link) link.value = roomInviteUrl(code);
+  const auto = document.getElementById("supaAuto");
+  if (auto) auto.checked = localStorage.getItem("capri_supa_on") !== "0";
+  if (!code){ supaSyncHintSet("", false); return; }
+  if (roomBusy){ supaSyncHintSet("Подключаю общий чат…", false); return; }
+  let last = null;
+  try { last = JSON.parse(localStorage.getItem("capri_supa_last") || "null"); } catch (e) {}
+  if (last && last.at){
+    const t = new Date(last.at).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    supaSyncHintSet(last.ok ? ("Синхронизировано в " + t + ".") : ("Не удалось в " + t + ": " + (last.error || "ошибка")), !last.ok);
+  } else supaSyncHintSet("Синхронизация ещё не запускалась — нажми «Синхронизировать сейчас».", false);
 }
 
 (function initV211(){
-  const readForm = () => {
-    const u = ((document.getElementById("supaUrl") || {}).value || "");
-    const a = ((document.getElementById("supaAnon") || {}).value || "");
-    return supaSetCfg(u, a);
-  };
-  const ensureCfg = () => {
-    try { if (!supaConfigured()) readForm(); return true; }
-    catch (e) { supaHint(String((e && e.message) || e), true); return false; }
-  };
-  const saveBtn = document.getElementById("supaSave");
-  if (saveBtn) saveBtn.onclick = () => {
+  const copyText = async (text, okMsg) => {
     try {
-      const c = readForm();
-      updateSupaUI();
-      supaHint("Подключение сохранено: " + c.url, false);
-      try { toast("Подключение сохранено"); } catch (e) {}
-    } catch (e) { supaHint(String((e && e.message) || e), true); }
-  };
-  const signInBtn = document.getElementById("supaSignIn");
-  if (signInBtn) signInBtn.onclick = async () => {
-    if (!ensureCfg()) return;
-    const email = ((document.getElementById("supaEmail") || {}).value || "").trim();
-    const pass = ((document.getElementById("supaPass") || {}).value || "");
-    signInBtn.disabled = true; supaHint("Вхожу…", false);
-    try {
-      await supaSignIn(email, pass);
-      supaHint("Вошла. Синхронизирую…", false);
-      await syncNow({ fromLogin: true, throwErrors: true });
-      supaHint("Готово. Обновляю страницу…", false);
-      try { toast("Вошла — всё подтянулось"); } catch (e) {}
-      setTimeout(() => { try { location.reload(); } catch (e) {} }, 600);
-    } catch (e) {
-      supaHint(String((e && e.message) || e), true);
-      updateSupaUI();
-    } finally { signInBtn.disabled = false; }
-  };
-  const signUpBtn = document.getElementById("supaSignUp");
-  if (signUpBtn) signUpBtn.onclick = async () => {
-    if (!ensureCfg()) return;
-    const email = ((document.getElementById("supaEmail") || {}).value || "").trim();
-    const pass = ((document.getElementById("supaPass") || {}).value || "");
-    signUpBtn.disabled = true; supaHint("Регистрирую…", false);
-    try {
-      const r = await supaSignUp(email, pass);
-      if (r.session){
-        supaHint("Аккаунт создан. Синхронизирую…", false);
-        await syncNow({ fromLogin: true, throwErrors: true });
-        supaHint("Готово — ты вошла.", false);
-        try { toast("Аккаунт создан — ты вошла"); } catch (e) {}
-        setTimeout(() => { try { location.reload(); } catch (e) {} }, 600);
-      } else {
-        supaHint("Письмо с подтверждением отправлено на " + email + ". Перейди по ссылке из письма и потом нажми «Войти».", false);
-        updateSupaUI();
+      if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
+      else {
+        const ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
       }
-    } catch (e) { supaHint(String((e && e.message) || e), true); }
-    finally { signUpBtn.disabled = false; }
+      try { toast(okMsg || "Скопировано"); } catch (e) {}
+    } catch (e) { supaHint("Не удалось скопировать — выдели и скопируй вручную.", true); }
   };
+  const joinInput = document.getElementById("roomJoinCode");
+  const createBtn = document.getElementById("roomCreate");
+  const joinBtn = document.getElementById("roomJoin");
+  const urlInvite = roomInviteFromUrl();
+  if (joinInput && urlInvite) joinInput.value = urlInvite;
+  const showError = (e) => {
+    const s = String((e && e.message) || e);
+    supaHint(s, true);
+    try { toast(s, "err"); } catch (x) {}
+  };
+  if (createBtn) createBtn.onclick = async () => {
+    if (roomBusy) return;
+    createBtn.disabled = true;
+    supaHint("Создаю общий чат…", false);
+    try {
+      await roomCreate();
+      supaHint("Общий чат создан. Синхронизация включена.", false);
+      try { toast("Общий чат создан — всё синхронизируется"); } catch (e) {}
+    } catch (e) { showError(e); }
+    finally { createBtn.disabled = false; updateSupaUI(); }
+  };
+  if (joinBtn) joinBtn.onclick = async () => {
+    if (roomBusy) return;
+    const code = roomParseInput(joinInput ? joinInput.value : "");
+    if (!roomValid(code)){ supaHint("Вставь ссылку-приглашение или код (от 16 символов).", true); return; }
+    joinBtn.disabled = true;
+    supaHint("Подключаюсь к общему чату…", false);
+    try {
+      await roomConnect(code);
+      supaHint("Подключено. Синхронизация включена.", false);
+      try { toast("Общий чат подключён"); } catch (e) {}
+      if (joinInput) joinInput.value = "";
+      updateSupaUI();
+    } catch (e) { showError(e); }
+    finally { joinBtn.disabled = false; }
+  };
+  const copyBtn = document.getElementById("roomCopy");
+  if (copyBtn) copyBtn.onclick = () => { const url = roomInviteUrl(); if (url) copyText(url, "Ссылка-приглашение скопирована"); };
+  const copyCodeBtn = document.getElementById("roomCopyCode");
+  if (copyCodeBtn) copyCodeBtn.onclick = () => { const c = roomCode(); if (c) copyText(c, "Код скопирован"); };
   const syncBtn = document.getElementById("supaSyncNow");
   if (syncBtn) syncBtn.onclick = async () => {
-    if (!supaSession()){ supaHint("Сначала войди.", true); return; }
+    if (!roomCode()){ supaHint("Сначала создай общий чат.", true); return; }
     syncBtn.disabled = true; supaSyncHintSet("Синхронизирую…", false);
     try {
-      const r = await syncNow({ manual: true, throwErrors: true });
-      supaSyncHintSet(r && r.ok ? "Синхронизировано." : "Готово.", false);
+      await syncNow({ manual: true, throwErrors: true });
+      supaSyncHintSet("Синхронизировано.", false);
       try { toast("Синхронизировано"); } catch (e) {}
     } catch (e) {
       supaSyncHintSet(String((e && e.message) || e), true);
       try { toast(String((e && e.message) || e), "err"); } catch (x) {}
     } finally { syncBtn.disabled = false; updateSupaUI(); }
   };
-  const outBtn = document.getElementById("supaSignOut");
-  if (outBtn) outBtn.onclick = async () => {
-    outBtn.disabled = true;
-    try { await supaSignOut(); } catch (e) {}
-    outBtn.disabled = false;
-    updateSupaUI();
-    try { toast("Вышла из аккаунта. Данные на этом устройстве остались."); } catch (e) {}
-  };
   const autoChk = document.getElementById("supaAuto");
   if (autoChk){
     autoChk.checked = localStorage.getItem("capri_supa_on") !== "0";
     autoChk.onchange = () => { localStorage.setItem("capri_supa_on", autoChk.checked ? "1" : "0"); updateSupaUI(); };
   }
-  const cfg = supaCfg();
-  const u = document.getElementById("supaUrl"); if (u && !u.value) u.value = cfg.url;
-  const a = document.getElementById("supaAnon"); if (a && !a.value) a.value = cfg.anon;
-  const em = document.getElementById("supaEmail"); if (em && !em.value) em.value = (supaSession() && supaSession().user && supaSession().user.email) || supaEmailStored();
   updateSupaUI();
-
+  const onInvite = async (code) => {
+    supaHint("Подключаюсь по ссылке-приглашению…", false);
+    try {
+      await roomConnect(code);
+      supaHint("", false);
+      try { toast("Общий чат подключён"); } catch (e) {}
+    } catch (e) { showError(e); }
+    finally { updateSupaUI(); }
+  };
+  if (urlInvite){
+    setTimeout(() => { onInvite(urlInvite); }, 300);
+  } else if (!roomCode()){
+    setTimeout(() => {
+      if (roomCode() || roomBusy) return;
+      if (roomShouldAutoCreate()){
+        roomCreate().then(() => {
+          try { toast("Общий чат включён — ссылка для других устройств в Настройках → Общий чат"); } catch (e) {}
+          updateSupaUI();
+        }).catch((e) => { supaHint(String((e && e.message) || e), true); updateSupaUI(); });
+      }
+    }, 900);
+  }
+  if (roomCode()){
+    setTimeout(() => {
+      try {
+        roomEnsureSession().then(() => supaAutoSync(true)).catch((e) => supaHint(String((e && e.message) || e), true));
+      } catch (e) {}
+    }, 700);
+  }
   setInterval(() => { try { supaAutoSync(); } catch (e) {} }, 45000);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") setTimeout(() => { try { supaAutoSync(); } catch (e) {} }, 3500);
