@@ -989,7 +989,7 @@
       <div class="hint">Формат: «## Название», ниже «Что делает: …». Пусто — возьмётся файл abilities.md. Она будет считать их настоящими.</div>
       <div class="row"><button class="act" id="showStats" type="button">Статистика</button></div>
       <div class="hint" id="statsBox"></div>
-      <div class="ver" id="verLine">CAPRI · v2.17 plus</div>
+      <div class="ver" id="verLine">CAPRI · v2.18 plus</div>
     </div>
 
     <div class="pane" id="pane-more">
@@ -1013,7 +1013,7 @@
       <hr class="thin">
       <label>Что куда уходит</label>
       <div class="hint" id="privacyNote"></div>
-      <div class="ver">CAPRI · v2.17 plus</div>
+      <div class="ver">CAPRI · v2.18 plus</div>
     </div>
   </div>
   <div class="row" style="padding:0 18px 18px">
@@ -4047,7 +4047,7 @@ const selfTalk = {
     }).catch(() => {});
   }
   const verEl = document.getElementById("verLine");
-  if (verEl) verEl.textContent = "CAPRI · v2.17 plus · " + new Date().toLocaleDateString("ru-RU");
+  if (verEl) verEl.textContent = "CAPRI · v2.18 plus · " + new Date().toLocaleDateString("ru-RU");
 })();
 
 // ---------- capri-plus: добавления ----------
@@ -6368,7 +6368,7 @@ function syncHistArr(str){
   try { const a = JSON.parse(str || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
 }
 function syncHistKey(m){ return (m && m.role) + "|" + String((m && m.content) || ""); }
-function syncMergeHist(a, b){
+function syncMergeHist(a, b, preferRemote){
   if (!Array.isArray(a)) a = [];
   if (!Array.isArray(b)) b = [];
   a = a.filter((m) => m && typeof m.content === "string" && m.content.length);
@@ -6379,8 +6379,46 @@ function syncMergeHist(a, b){
   if (a.length === b.length && a.every((m, i) => eq(m, b[i]))) return a;
   if (a.length >= b.length && b.every((m, i) => eq(m, a[i]))) return a.slice(-120);
   if (b.length >= a.length && a.every((m, i) => eq(m, b[i]))) return b.slice(-120);
+
+  // Окна истории обрезаются до 120 сообщений: одно может быть старым окном,
+  // другое — сдвинутым новым. Ищем вхождение одного окна в другое и стыковку
+  // «хвост одного = начало другого», чтобы старые реплики не всплывали в конце.
+  const contained = (big, small) => {
+    if (small.length > big.length) return false;
+    const lim = big.length - small.length;
+    for (let i = 0; i <= lim; i++){
+      let ok = true;
+      for (let j = 0; j < small.length; j++){
+        if (!eq(big[i + j], small[j])){ ok = false; break; }
+      }
+      if (ok) return true;
+    }
+    return false;
+  };
+  if (contained(a, b)) return a.slice(-120);
+  if (contained(b, a)) return b.slice(-120);
+
+  const overlap = (x, y) => {
+    const max = Math.min(x.length, y.length);
+    for (let k = max; k > 0; k--){
+      let ok = true;
+      for (let i = 0; i < k; i++){
+        if (!eq(x[x.length - k + i], y[i])){ ok = false; break; }
+      }
+      if (ok) return k;
+    }
+    return 0;
+  };
+  const k1 = overlap(a, b);
+  const k2 = overlap(b, a);
+  if (k1 || k2){
+    const joined = (k1 >= k2) ? a.concat(b.slice(k1)) : b.concat(a.slice(k2));
+    return joined.slice(-120);
+  }
+
   let p = 0; while (p < a.length && p < b.length && eq(a[p], b[p])) p++;
   let q = 0; while (q < a.length - p && q < b.length - p && eq(a[a.length - 1 - q], b[b.length - 1 - q])) q++;
+  if (!p && !q) return (preferRemote ? b : a).slice(-120);
   const midA = a.slice(p, a.length - q);
   const midB = b.slice(p, b.length - q);
   const seen = {};
@@ -6485,7 +6523,7 @@ function supaMergeSnapshots(local, remote, baseLs, preferRemote){
     let m;
     if (lc > rc) m = la.slice(-120);
     else if (rc > lc) m = ra.slice(-120);
-    else m = syncMergeHist(la, ra);
+    else m = syncMergeHist(la, ra, preferRemote);
     if (m.length) merged.hist[k] = JSON.stringify(m);
     else if ((local.hist || {})[k] !== undefined || (remote.hist || {})[k] !== undefined || lc || rc) merged.hist[k] = "[]";
   });
